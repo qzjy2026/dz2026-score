@@ -1,0 +1,7736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>山东省2026单招分数线查询站</title>
+<style>
+  :root {
+    --primary:#1F4E79; --accent:#C00000; --bg:#F5F7FA; --card:#FFFFFF;
+    --border:#D0D7DE; --text:#1A1A1A; --muted:#666; --success:#2E7D32;
+    --warn:#E65100; --shadow:0 2px 8px rgba(0,0,0,.08);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  a { color:var(--primary); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+
+  /* Header */
+  .header { background:linear-gradient(135deg,#1F4E79 0%,#2E75B6 100%); color:#fff; padding:28px 20px 22px; position:sticky; top:0; z-index:100; box-shadow:var(--shadow); }
+  .header h1 { font-size:26px; margin-bottom:4px; letter-spacing:1px; }
+  .header .sub { font-size:14px; opacity:.9; }
+  .header .meta { margin-top:6px; font-size:13px; opacity:.85; }
+
+  /* Nav tabs */
+  .nav { display:flex; gap:6px; margin-top:14px; flex-wrap:wrap; }
+  .nav button { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.3); padding:8px 18px; border-radius:20px; cursor:pointer; font-size:14px; transition:.2s; font-family:inherit; }
+  .nav button:hover { background:rgba(255,255,255,.3); }
+  .nav button.active { background:#fff; color:var(--primary); font-weight:bold; box-shadow:0 1px 4px rgba(0,0,0,.15); }
+
+  /* Search bar */
+  .search-wrap { max-width:900px; margin:20px auto 0; padding:0 16px; }
+  .search-box { display:flex; gap:10px; background:#fff; border-radius:12px; padding:10px; box-shadow:var(--shadow); }
+  .search-box input { flex:1; border:none; outline:none; font-size:16px; padding:10px 14px; background:transparent; font-family:inherit; }
+  .search-box select { border:none; outline:none; font-size:15px; padding:10px; background:#F0F4F8; border-radius:8px; cursor:pointer; font-family:inherit; }
+  .search-box button { background:var(--primary); color:#fff; border:none; padding:10px 22px; border-radius:8px; cursor:pointer; font-size:15px; font-weight:bold; font-family:inherit; }
+  .search-box button:hover { background:#163A5C; }
+
+  /* Container */
+  .container { max-width:1100px; margin:24px auto; padding:0 16px 80px; }
+
+  /* Cards */
+  .card { background:var(--card); border-radius:12px; box-shadow:var(--shadow); margin-bottom:18px; overflow:hidden; }
+  .card-head { background:var(--primary); color:#fff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; cursor:pointer; }
+  .card-head h3 { font-size:17px; }
+  .card-head .info { font-size:13px; opacity:.9; }
+  .card-head .toggle { font-size:20px; transition:.3s; }
+  .card.open .toggle { transform:rotate(180deg); }
+  .card-body { padding:0; max-height:0; overflow:hidden; transition:max-height .35s ease; }
+  .card.open .card-body { max-height:5000px; }
+
+  /* Table */
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  thead th { background:#EAF0F7; padding:10px 12px; text-align:left; font-weight:bold; color:#333; border-bottom:2px solid var(--border); position:sticky; top:0; }
+  tbody td { padding:9px 12px; border-bottom:1px solid #EEE; }
+  tbody tr:nth-child(even) { background:#F9FBFD; }
+  tbody tr:hover { background:#EFF5FC; }
+  .score { font-weight:bold; color:var(--accent); font-size:15px; }
+  .score.low { color:var(--warn); }
+  .cat-tag { display:inline-block; background:#E3F2FD; color:#1565C0; padding:2px 8px; border-radius:10px; font-size:12px; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:12px; font-weight:bold; }
+  .badge-precise { background:#E8F5E9; color:var(--success); }
+  .badge-est { background:#FFF3E0; color:var(--warn); }
+
+  /* School list (mode 1) */
+  .school-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; padding:16px; }
+  .school-item { background:#F9FBFD; border:1px solid var(--border); border-radius:10px; padding:14px; cursor:pointer; transition:.2s; }
+  .school-item:hover { border-color:var(--primary); box-shadow:0 2px 10px rgba(31,78,121,.12); transform:translateY(-2px); }
+  .school-item .sn { font-weight:bold; color:var(--primary); font-size:15px; margin-bottom:4px; }
+  .school-item .sc { color:var(--muted); font-size:13px; }
+  .school-item .mc { color:var(--accent); font-size:13px; margin-top:4px; }
+
+  /* Detail view */
+  .detail-header { background:linear-gradient(135deg,#1F4E79,#2E75B6); color:#fff; padding:20px 24px; border-radius:12px 12px 0 0; }
+  .detail-header h2 { font-size:20px; margin-bottom:6px; }
+  .detail-header .dh-sub { font-size:14px; opacity:.9; }
+  .detail-actions { margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; }
+  .detail-actions a, .detail-actions button { background:rgba(255,255,255,.2); color:#fff; padding:6px 14px; border-radius:6px; font-size:13px; border:1px solid rgba(255,255,255,.3); cursor:pointer; font-family:inherit; }
+  .detail-actions a:hover { background:rgba(255,255,255,.35); text-decoration:none; }
+
+  /* Stats bar */
+  .stats { display:flex; gap:16px; flex-wrap:wrap; padding:14px 20px; background:#F0F4F8; border-bottom:1px solid var(--border); font-size:14px; }
+  .stats .item { display:flex; align-items:center; gap:6px; }
+  .stats .num { font-weight:bold; color:var(--primary); font-size:18px; }
+
+  /* Cross highlight */
+  .cross-border { border-left:4px solid #FF9800; }
+
+  /* Footer */
+  .footer { text-align:center; padding:24px 16px; color:var(--muted); font-size:13px; border-top:1px solid var(--border); margin-top:30px; }
+  .footer a { color:var(--primary); }
+
+  /* Toast */
+  .toast { position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:#333; color:#fff; padding:12px 24px; border-radius:8px; font-size:14px; opacity:0; transition:.3s; z-index:999; pointer-events:none; }
+  .toast.show { opacity:1; }
+
+  /* Print / 投屏模式 */
+  .projection-btn { position:fixed; bottom:24px; right:24px; background:var(--primary); color:#fff; border:none; padding:14px 22px; border-radius:50px; font-size:15px; font-weight:bold; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.25); z-index:200; font-family:inherit; }
+  .projection-btn:hover { background:#163A5C; }
+  body.proj { background:#000; }
+  body.proj .header { padding:18px 20px 14px; }
+  body.proj .header h1 { font-size:32px; }
+  body.proj .container { max-width:1300px; }
+  body.proj .card-head { padding:18px 24px; }
+  body.proj .card-head h3 { font-size:20px; }
+  body.proj table { font-size:16px; }
+  body.proj thead th { font-size:16px; padding:14px 16px; }
+  body.proj tbody td { padding:12px 16px; }
+  body.proj .score { font-size:18px; }
+  body.proj .search-wrap { display:none; }
+  body.proj .nav { display:none; }
+  body.proj .footer { display:none; }
+
+  /* 提示条 */
+  .alert { background:#FFF8E1; border:1px solid #FFE082; color:#E65100; padding:12px 16px; border-radius:8px; margin-bottom:16px; font-size:14px; }
+  .alert strong { color:var(--accent); }
+
+  /* 返回顶部 */
+  .back-top { position:fixed; bottom:24px; right:24px; background:var(--primary); color:#fff; width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:22px; box-shadow:var(--shadow); border:none; z-index:199; display:none; }
+  .back-top:hover { background:#163A5C; }
+
+  /* 空状态 */
+  .empty { text-align:center; padding:40px 20px; color:var(--muted); }
+  .empty .icon { font-size:48px; margin-bottom:12px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📊 山东省2026单招分数线查询站</h1>
+  <div class="sub">面向山东考生的单招普通类 · 全部院校 · 全部专业 · 全部春考大类</div>
+  <div class="meta">单招满分430（文化素质200+专业技能230）| 数据来源：各院校招生信息网官方公示 | 仅单招普通类，不含退役军人/运动专长</div>
+  <div class="nav" id="navTabs">
+    <button data-mode="school" class="active" onclick="switchMode('school',this)">🏫 按学校查</button>
+    <button data-mode="major" onclick="switchMode('major',this)">📚 按专业查</button>
+    <button data-mode="cat" onclick="switchMode('cat',this)">📋 按春考大类查</button>
+    <button data-mode="all" onclick="switchMode('all',this)">📑 全部院校一览</button>
+  </div>
+</div>
+
+<div class="search-wrap">
+  <div class="search-box">
+    <input id="searchInput" placeholder="🔍 输入学校名 / 专业名 / 春考大类名 实时搜索…" oninput="doSearch(this.value)">
+    <select id="cityFilter" onchange="doSearch(document.getElementById('searchInput').value)">
+      <option value="">全部城市</option>
+    </select>
+    <button onclick="clearSearch()">清空</button>
+  </div>
+</div>
+
+<div class="container" id="mainContainer"></div>
+
+<div class="alert" id="alertBar" style="max-width:1100px;margin:0 auto 16px;display:none;"></div>
+
+<button class="projection-btn" onclick="toggleProj()" title="投屏模式（大字体，适合教室投影）" id="projBtn">📽 投屏</button>
+<button class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" id="backTop">↑</button>
+<div class="toast" id="toast"></div>
+
+<div class="footer">
+  © 2026 单招招生咨询参考工具 | 数据仅供参考，最终以各院校官网公示及山东省教育招生考试院公布为准<br>
+  如有数据纠错或补充，请联系招生老师 | 本工具仅供内部教学使用
+</div>
+
+<script>
+const SCHOOLS = [
+ {
+  "name": "潍坊职业学院",
+  "city": "潍坊",
+  "phone": "0536-8527126",
+  "site": "http://zs.sdwfvc.edu.cn",
+  "majors": [
+   {
+    "name": "电气自动化技术(现场工程师)",
+    "cat": "机电技术",
+    "score": 444
+   },
+   {
+    "name": "大数据与会计",
+    "cat": "财税",
+    "score": 436
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 426
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 427
+   },
+   {
+    "name": "机械设计与制造",
+    "cat": "机械制造",
+    "score": 424
+   },
+   {
+    "name": "新能源汽车技术(现场工程师)",
+    "cat": "车辆维修",
+    "score": 421
+   },
+   {
+    "name": "数控技术(现场工程师)",
+    "cat": "机械制造",
+    "score": 421
+   },
+   {
+    "name": "汽车制造与试验技术(现场工程师)",
+    "cat": "车辆维修",
+    "score": 411
+   },
+   {
+    "name": "人工智能技术应用",
+    "cat": "电子技术",
+    "score": 409
+   },
+   {
+    "name": "大数据技术",
+    "cat": "软件与应用技术",
+    "score": 409
+   },
+   {
+    "name": "物联网应用技术",
+    "cat": "电子技术",
+    "score": 409
+   },
+   {
+    "name": "新能源汽车技术",
+    "cat": "车辆维修",
+    "score": 408
+   },
+   {
+    "name": "学前教育(师范类)",
+    "cat": "学前教育",
+    "score": 393
+   },
+   {
+    "name": "食品质量与安全",
+    "cat": "药学",
+    "score": 396
+   },
+   {
+    "name": "汽车制造与试验技术",
+    "cat": "车辆维修",
+    "score": 392
+   },
+   {
+    "name": "食品检验检测技术",
+    "cat": "药学",
+    "score": 392
+   },
+   {
+    "name": "数字媒体艺术设计",
+    "cat": "艺术设计",
+    "score": 387
+   },
+   {
+    "name": "虚拟现实技术应用",
+    "cat": "电子技术",
+    "score": 383
+   },
+   {
+    "name": "汽车检测与维修技术",
+    "cat": "车辆维修",
+    "score": 382
+   },
+   {
+    "name": "药品生物技术",
+    "cat": "药学",
+    "score": 382
+   },
+   {
+    "name": "动漫制作技术",
+    "cat": "数字媒体",
+    "score": 382
+   },
+   {
+    "name": "应用化工技术",
+    "cat": "化工与环境",
+    "score": 378
+   },
+   {
+    "name": "化妆品技术",
+    "cat": "化工与环境",
+    "score": 378
+   },
+   {
+    "name": "金融服务与管理",
+    "cat": "财税",
+    "score": 378
+   },
+   {
+    "name": "现代农业技术",
+    "cat": "现代农艺",
+    "score": 376
+   },
+   {
+    "name": "药品生产技术",
+    "cat": "药学",
+    "score": 380
+   },
+   {
+    "name": "分析检验技术",
+    "cat": "化工与环境",
+    "score": 379
+   },
+   {
+    "name": "智能网联汽车技术",
+    "cat": "车辆维修",
+    "score": 381
+   },
+   {
+    "name": "食品智能加工技术",
+    "cat": "药学",
+    "score": 368
+   },
+   {
+    "name": "商务英语",
+    "cat": "国际商务",
+    "score": 357
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 357
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 357
+   },
+   {
+    "name": "市场营销",
+    "cat": "市场营销",
+    "score": 355
+   },
+   {
+    "name": "国际经济与贸易",
+    "cat": "国际商务",
+    "score": 351
+   },
+   {
+    "name": "现代物流管理",
+    "cat": "物流管理",
+    "score": 345
+   },
+   {
+    "name": "旅游管理",
+    "cat": "旅游管理",
+    "score": 342
+   },
+   {
+    "name": "酒店管理与数字化运营",
+    "cat": "酒店管理",
+    "score": 329
+   },
+   {
+    "name": "园林工程技术",
+    "cat": "建筑",
+    "score": 312
+   },
+   {
+    "name": "园艺技术",
+    "cat": "现代农艺",
+    "score": 304
+   }
+  ]
+ },
+ {
+  "name": "淄博职业学院",
+  "city": "淄博",
+  "phone": "0533-2348888",
+  "site": "https://zbvc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "大数据与会计",
+    "cat": "财税",
+    "score": 463
+   },
+   {
+    "name": "数字媒体技术",
+    "cat": "数字媒体",
+    "score": 463
+   },
+   {
+    "name": "电气自动化技术",
+    "cat": "机电技术",
+    "score": 461
+   },
+   {
+    "name": "口腔医学技术",
+    "cat": "医学技术",
+    "score": 458
+   },
+   {
+    "name": "大数据与财务管理",
+    "cat": "财税",
+    "score": 458
+   },
+   {
+    "name": "电力系统自动化技术",
+    "cat": "电气技术",
+    "score": 456
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 455
+   },
+   {
+    "name": "新能源汽车技术",
+    "cat": "车辆维修",
+    "score": 454
+   },
+   {
+    "name": "动漫制作技术",
+    "cat": "数字媒体",
+    "score": 454
+   },
+   {
+    "name": "机械制造及自动化",
+    "cat": "机械制造",
+    "score": 452
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 451
+   },
+   {
+    "name": "临床医学",
+    "cat": "医学技术",
+    "score": 444
+   },
+   {
+    "name": "工业机器人技术",
+    "cat": "机电技术",
+    "score": 444
+   },
+   {
+    "name": "康复治疗技术",
+    "cat": "医学技术",
+    "score": 442
+   },
+   {
+    "name": "中药学",
+    "cat": "药学",
+    "score": 441
+   },
+   {
+    "name": "人工智能技术应用",
+    "cat": "电子技术",
+    "score": 438
+   },
+   {
+    "name": "电子信息工程技术",
+    "cat": "电子技术",
+    "score": 439
+   },
+   {
+    "name": "软件技术",
+    "cat": "软件与应用技术",
+    "score": 446
+   },
+   {
+    "name": "药学",
+    "cat": "药学",
+    "score": 432
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 429
+   },
+   {
+    "name": "应用化工技术",
+    "cat": "化工与环境",
+    "score": 428
+   },
+   {
+    "name": "现代物流管理",
+    "cat": "物流管理",
+    "score": 411
+   },
+   {
+    "name": "市场营销",
+    "cat": "市场营销",
+    "score": 402
+   },
+   {
+    "name": "工程造价",
+    "cat": "建筑",
+    "score": 398
+   },
+   {
+    "name": "旅游管理",
+    "cat": "旅游管理",
+    "score": 395
+   },
+   {
+    "name": "酒店管理与数字化运营",
+    "cat": "酒店管理",
+    "score": 387
+   }
+  ]
+ },
+ {
+  "name": "青岛职业技术学院",
+  "city": "青岛",
+  "phone": "0532-86105300",
+  "site": "https://zsc.qtc.edu.cn",
+  "majors": [
+   {
+    "name": "电气自动化技术",
+    "cat": "机电技术",
+    "score": 459
+   },
+   {
+    "name": "大数据与会计",
+    "cat": "财税",
+    "score": 459
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 451
+   },
+   {
+    "name": "工业机器人技术",
+    "cat": "机电技术",
+    "score": 441
+   },
+   {
+    "name": "软件技术",
+    "cat": "软件与应用技术",
+    "score": 434
+   },
+   {
+    "name": "物联网应用技术",
+    "cat": "电子技术",
+    "score": 433
+   },
+   {
+    "name": "人工智能技术应用",
+    "cat": "电子技术",
+    "score": 428
+   },
+   {
+    "name": "生物制药技术",
+    "cat": "药学",
+    "score": 428
+   },
+   {
+    "name": "云计算技术应用",
+    "cat": "软件与应用技术",
+    "score": 429
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 416
+   },
+   {
+    "name": "应用化工技术",
+    "cat": "化工与环境",
+    "score": 415
+   },
+   {
+    "name": "现代物流管理",
+    "cat": "物流管理",
+    "score": 421
+   },
+   {
+    "name": "旅游管理",
+    "cat": "旅游管理",
+    "score": 408
+   },
+   {
+    "name": "酒店管理与数字化运营",
+    "cat": "酒店管理",
+    "score": 389
+   }
+  ]
+ },
+ {
+  "name": "烟台职业学院",
+  "city": "烟台",
+  "phone": "0535-6927191",
+  "site": "https://www.ytvc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 438
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 425
+   },
+   {
+    "name": "数控技术",
+    "cat": "机械制造",
+    "score": 421
+   },
+   {
+    "name": "电气自动化技术",
+    "cat": "电气技术",
+    "score": 432
+   },
+   {
+    "name": "汽车检测与维修技术",
+    "cat": "车辆维修",
+    "score": 395
+   },
+   {
+    "name": "电子信息工程技术",
+    "cat": "电子技术",
+    "score": 418
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 387
+   },
+   {
+    "name": "物流管理",
+    "cat": "物流管理",
+    "score": 376
+   },
+   {
+    "name": "会计",
+    "cat": "财税",
+    "score": 410
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 385
+   },
+   {
+    "name": "旅游管理",
+    "cat": "旅游管理",
+    "score": 365
+   },
+   {
+    "name": "软件技术",
+    "cat": "软件与应用技术",
+    "score": 415
+   },
+   {
+    "name": "动漫制作技术",
+    "cat": "数字媒体",
+    "score": 378
+   },
+   {
+    "name": "应用化工技术",
+    "cat": "化工与环境",
+    "score": 372
+   },
+   {
+    "name": "食品生物技术",
+    "cat": "药学",
+    "score": 380
+   }
+  ]
+ },
+ {
+  "name": "山东商业职业技术学院",
+  "city": "济南",
+  "phone": "0531-86335555",
+  "site": "https://www.sict.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "大数据与会计",
+    "cat": "财税",
+    "score": 385
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 378
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 372
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 365
+   },
+   {
+    "name": "冷链物流技术与管理",
+    "cat": "物流管理",
+    "score": 340
+   },
+   {
+    "name": "市场营销",
+    "cat": "市场营销",
+    "score": 355
+   },
+   {
+    "name": "软件技术",
+    "cat": "软件与应用技术",
+    "score": 368
+   },
+   {
+    "name": "人工智能技术应用",
+    "cat": "电子技术",
+    "score": 362
+   },
+   {
+    "name": "云计算技术应用",
+    "cat": "软件与应用技术",
+    "score": 358
+   },
+   {
+    "name": "金融科技应用",
+    "cat": "财税",
+    "score": 350
+   }
+  ]
+ },
+ {
+  "name": "山东信息职业技术学院",
+  "city": "潍坊",
+  "phone": "0536-2931600",
+  "site": "https://www.sdcit.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "软件技术",
+    "cat": "软件与应用技术",
+    "score": 352
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 348
+   },
+   {
+    "name": "电子信息工程技术",
+    "cat": "电子技术",
+    "score": 340
+   },
+   {
+    "name": "通信技术",
+    "cat": "电子技术",
+    "score": 325
+   },
+   {
+    "name": "物联网应用技术",
+    "cat": "电子技术",
+    "score": 330
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 318
+   },
+   {
+    "name": "数字媒体技术",
+    "cat": "数字媒体",
+    "score": 335
+   },
+   {
+    "name": "大数据技术",
+    "cat": "软件与应用技术",
+    "score": 342
+   },
+   {
+    "name": "人工智能技术应用",
+    "cat": "电子技术",
+    "score": 328
+   }
+  ]
+ },
+ {
+  "name": "山东经贸职业学院",
+  "city": "潍坊",
+  "phone": "0536-2600007",
+  "site": "https://www.sdjmc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "大数据与会计",
+    "cat": "财税",
+    "score": 365
+   },
+   {
+    "name": "会计信息管理",
+    "cat": "财税",
+    "score": 358
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 345
+   },
+   {
+    "name": "市场营销",
+    "cat": "市场营销",
+    "score": 340
+   },
+   {
+    "name": "物流管理",
+    "cat": "物流管理",
+    "score": 335
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 350
+   },
+   {
+    "name": "商务英语",
+    "cat": "国际商务",
+    "score": 320
+   },
+   {
+    "name": "金融科技应用",
+    "cat": "财税",
+    "score": 338
+   }
+  ]
+ },
+ {
+  "name": "山东畜牧兽医职业学院",
+  "city": "潍坊",
+  "phone": "0536-3086222",
+  "site": "https://www.sdxm.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "畜牧兽医",
+    "cat": "畜牧养殖",
+    "score": 365
+   },
+   {
+    "name": "动物医学",
+    "cat": "畜牧养殖",
+    "score": 358
+   },
+   {
+    "name": "宠物医疗技术",
+    "cat": "畜牧养殖",
+    "score": 350
+   },
+   {
+    "name": "兽药制药技术",
+    "cat": "药学",
+    "score": 340
+   },
+   {
+    "name": "动物营养与饲料",
+    "cat": "畜牧养殖",
+    "score": 330
+   },
+   {
+    "name": "食品检验检测技术",
+    "cat": "药学",
+    "score": 335
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 325
+   }
+  ]
+ },
+ {
+  "name": "山东科技职业学院",
+  "city": "潍坊",
+  "phone": "0536-8187700",
+  "site": "https://www.sdzy.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 375
+   },
+   {
+    "name": "数控技术",
+    "cat": "机械制造",
+    "score": 365
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 358
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 345
+   },
+   {
+    "name": "应用化工技术",
+    "cat": "化工与环境",
+    "score": 340
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 350
+   },
+   {
+    "name": "服装设计与工艺",
+    "cat": "服装",
+    "score": 338
+   },
+   {
+    "name": "现代纺织技术",
+    "cat": "服装",
+    "score": 330
+   },
+   {
+    "name": "汽车检测与维修技术",
+    "cat": "车辆维修",
+    "score": 355
+   },
+   {
+    "name": "电气自动化技术",
+    "cat": "电气技术",
+    "score": 360
+   }
+  ]
+ },
+ {
+  "name": "山东城市建设职业学院",
+  "city": "济南",
+  "phone": "0531-86368566",
+  "site": "https://www.sduc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 385
+   },
+   {
+    "name": "工程造价",
+    "cat": "建筑",
+    "score": 378
+   },
+   {
+    "name": "建筑装饰工程技术",
+    "cat": "建筑",
+    "score": 365
+   },
+   {
+    "name": "市政工程技术",
+    "cat": "建筑",
+    "score": 360
+   },
+   {
+    "name": "道路与桥梁工程技术",
+    "cat": "建筑",
+    "score": 355
+   },
+   {
+    "name": "建筑设计",
+    "cat": "建筑",
+    "score": 370
+   },
+   {
+    "name": "房地产经营与管理",
+    "cat": "建筑",
+    "score": 340
+   },
+   {
+    "name": "给排水工程技术",
+    "cat": "建筑",
+    "score": 350
+   }
+  ]
+ },
+ {
+  "name": "山东旅游职业学院",
+  "city": "济南",
+  "phone": "0531-81920218",
+  "site": "https://www.sdlv.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "旅游管理",
+    "cat": "旅游管理",
+    "score": 365
+   },
+   {
+    "name": "酒店管理与数字化运营",
+    "cat": "酒店管理",
+    "score": 355
+   },
+   {
+    "name": "导游",
+    "cat": "旅游管理",
+    "score": 358
+   },
+   {
+    "name": "烹饪工艺与营养",
+    "cat": "烹饪",
+    "score": 345
+   },
+   {
+    "name": "空中乘务",
+    "cat": "旅游管理",
+    "score": 340
+   },
+   {
+    "name": "会展策划与管理",
+    "cat": "市场营销",
+    "score": 350
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 335
+   }
+  ]
+ },
+ {
+  "name": "山东劳动职业技术学院",
+  "city": "济南",
+  "phone": "0531-87196580",
+  "site": "https://www.sdls.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 385
+   },
+   {
+    "name": "数控技术",
+    "cat": "机械制造",
+    "score": 375
+   },
+   {
+    "name": "电气自动化技术",
+    "cat": "电气技术",
+    "score": 365
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 358
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 345
+   },
+   {
+    "name": "汽车检测与维修技术",
+    "cat": "车辆维修",
+    "score": 355
+   },
+   {
+    "name": "工业机器人技术",
+    "cat": "机电技术",
+    "score": 370
+   }
+  ]
+ },
+ {
+  "name": "山东传媒职业学院",
+  "city": "济南",
+  "phone": "0531-61326666",
+  "site": "https://www.sdcmp.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "广播影视节目制作",
+    "cat": "数字媒体",
+    "score": 365
+   },
+   {
+    "name": "影视动画",
+    "cat": "数字媒体",
+    "score": 358
+   },
+   {
+    "name": "数字媒体技术",
+    "cat": "数字媒体",
+    "score": 360
+   },
+   {
+    "name": "新闻采编与制作",
+    "cat": "数字媒体",
+    "score": 355
+   },
+   {
+    "name": "广告艺术设计",
+    "cat": "艺术设计",
+    "score": 350
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 340
+   },
+   {
+    "name": "网络新闻与传播",
+    "cat": "数字媒体",
+    "score": 348
+   }
+  ]
+ },
+ {
+  "name": "青岛酒店管理职业技术学院",
+  "city": "青岛",
+  "phone": "0532-86051666",
+  "site": "https://www.qchm.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "酒店管理与数字化运营",
+    "cat": "酒店管理",
+    "score": 365
+   },
+   {
+    "name": "烹饪工艺与营养",
+    "cat": "烹饪",
+    "score": 358
+   },
+   {
+    "name": "旅游管理",
+    "cat": "旅游管理",
+    "score": 355
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 348
+   },
+   {
+    "name": "会计",
+    "cat": "财税",
+    "score": 360
+   },
+   {
+    "name": "会展策划与管理",
+    "cat": "市场营销",
+    "score": 350
+   },
+   {
+    "name": "空中乘务",
+    "cat": "旅游管理",
+    "score": 340
+   },
+   {
+    "name": "西式烹饪工艺",
+    "cat": "烹饪",
+    "score": 345
+   }
+  ]
+ },
+ {
+  "name": "烟台工程职业技术学院",
+  "city": "烟台",
+  "phone": "0535-6392888",
+  "site": "https://www.ytgc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 355
+   },
+   {
+    "name": "数控技术",
+    "cat": "机械制造",
+    "score": 348
+   },
+   {
+    "name": "汽车检测与维修技术",
+    "cat": "车辆维修",
+    "score": 345
+   },
+   {
+    "name": "电气自动化技术",
+    "cat": "电气技术",
+    "score": 350
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 340
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 332
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 335
+   }
+  ]
+ },
+ {
+  "name": "烟台汽车工程职业学院",
+  "city": "烟台",
+  "phone": "0535-6911705",
+  "site": "https://www.ytqc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "汽车检测与维修技术",
+    "cat": "车辆维修",
+    "score": 365
+   },
+   {
+    "name": "新能源汽车技术",
+    "cat": "车辆维修",
+    "score": 358
+   },
+   {
+    "name": "汽车制造与试验技术",
+    "cat": "车辆维修",
+    "score": 355
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 350
+   },
+   {
+    "name": "汽车技术服务与营销",
+    "cat": "车辆维修",
+    "score": 340
+   },
+   {
+    "name": "智能网联汽车技术",
+    "cat": "车辆维修",
+    "score": 348
+   },
+   {
+    "name": "汽车智能技术",
+    "cat": "车辆维修",
+    "score": 345
+   }
+  ]
+ },
+ {
+  "name": "临沂职业学院",
+  "city": "临沂",
+  "phone": "0539-8637000",
+  "site": "https://www.lyvc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 358
+   },
+   {
+    "name": "数控技术",
+    "cat": "机械制造",
+    "score": 350
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 345
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 348
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 340
+   },
+   {
+    "name": "会计",
+    "cat": "财税",
+    "score": 355
+   },
+   {
+    "name": "旅游管理",
+    "cat": "旅游管理",
+    "score": 335
+   },
+   {
+    "name": "现代物流管理",
+    "cat": "物流管理",
+    "score": 338
+   }
+  ]
+ },
+ {
+  "name": "德州职业技术学院",
+  "city": "德州",
+  "phone": "0534-2557111",
+  "site": "https://www.dzvc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 352
+   },
+   {
+    "name": "数控技术",
+    "cat": "机械制造",
+    "score": 345
+   },
+   {
+    "name": "电气自动化技术",
+    "cat": "电气技术",
+    "score": 348
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 340
+   },
+   {
+    "name": "汽车检测与维修技术",
+    "cat": "车辆维修",
+    "score": 338
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 332
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 335
+   },
+   {
+    "name": "会计",
+    "cat": "财税",
+    "score": 342
+   }
+  ]
+ },
+ {
+  "name": "聊城职业技术学院",
+  "city": "聊城",
+  "phone": "0635-8520222",
+  "site": "https://www.lctc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 365
+   },
+   {
+    "name": "医学检验技术",
+    "cat": "医学技术",
+    "score": 358
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 350
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 345
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 338
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 332
+   },
+   {
+    "name": "学前教育",
+    "cat": "学前教育",
+    "score": 340
+   }
+  ]
+ },
+ {
+  "name": "泰山职业技术学院",
+  "city": "泰安",
+  "phone": "0538-8628118",
+  "site": "https://www.tstc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 355
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 345
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 348
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 335
+   },
+   {
+    "name": "旅游管理",
+    "cat": "旅游管理",
+    "score": 330
+   },
+   {
+    "name": "会计",
+    "cat": "财税",
+    "score": 340
+   },
+   {
+    "name": "汽车检测与维修技术",
+    "cat": "车辆维修",
+    "score": 338
+   }
+  ]
+ },
+ {
+  "name": "威海海洋职业学院",
+  "city": "威海",
+  "phone": "0631-7697000",
+  "site": "https://www.whoc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "水产养殖技术",
+    "cat": "畜牧养殖",
+    "score": 340
+   },
+   {
+    "name": "食品检验检测技术",
+    "cat": "药学",
+    "score": 348
+   },
+   {
+    "name": "食品质量与安全",
+    "cat": "药学",
+    "score": 345
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 350
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 335
+   },
+   {
+    "name": "航海技术",
+    "cat": "运输",
+    "score": 340
+   },
+   {
+    "name": "轮机工程技术",
+    "cat": "运输",
+    "score": 338
+   }
+  ]
+ },
+ {
+  "name": "山东水利职业学院",
+  "city": "日照",
+  "phone": "0633-8171000",
+  "site": "https://www.sdwu.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "水利水电建筑工程",
+    "cat": "建筑",
+    "score": 365
+   },
+   {
+    "name": "水利工程",
+    "cat": "建筑",
+    "score": 358
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 350
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 355
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 345
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 338
+   }
+  ]
+ },
+ {
+  "name": "山东商务职业学院",
+  "city": "烟台",
+  "phone": "0535-6927111",
+  "site": "https://www.sdbiz.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "粮食工程技术与管理",
+    "cat": "化工与环境",
+    "score": 345
+   },
+   {
+    "name": "食品质量与安全",
+    "cat": "药学",
+    "score": 350
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 340
+   },
+   {
+    "name": "会计",
+    "cat": "财税",
+    "score": 348
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 342
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 345
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 335
+   }
+  ]
+ },
+ {
+  "name": "济南工程职业技术学院",
+  "city": "济南",
+  "phone": "0531-88795555",
+  "site": "https://www.jnvc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 365
+   },
+   {
+    "name": "工程造价",
+    "cat": "建筑",
+    "score": 358
+   },
+   {
+    "name": "建筑装饰工程技术",
+    "cat": "建筑",
+    "score": 350
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 355
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 348
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 342
+   },
+   {
+    "name": "城市轨道交通工程技术",
+    "cat": "建筑",
+    "score": 345
+   }
+  ]
+ },
+ {
+  "name": "济南职业学院",
+  "city": "济南",
+  "phone": "0531-82627555",
+  "site": "https://www.jnvc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 378
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 372
+   },
+   {
+    "name": "电子信息工程技术",
+    "cat": "电子技术",
+    "score": 365
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 358
+   },
+   {
+    "name": "旅游管理",
+    "cat": "旅游管理",
+    "score": 355
+   },
+   {
+    "name": "会计",
+    "cat": "财税",
+    "score": 360
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 350
+   },
+   {
+    "name": "软件技术",
+    "cat": "软件与应用技术",
+    "score": 368
+   }
+  ]
+ },
+ {
+  "name": "淄博师范高等专科学校",
+  "city": "淄博",
+  "phone": "0533-3821888",
+  "site": "https://www.zbnc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "学前教育",
+    "cat": "学前教育",
+    "score": 385
+   },
+   {
+    "name": "小学教育",
+    "cat": "学前教育",
+    "score": 378
+   },
+   {
+    "name": "语文教育",
+    "cat": "学前教育",
+    "score": 375
+   },
+   {
+    "name": "数学教育",
+    "cat": "学前教育",
+    "score": 372
+   },
+   {
+    "name": "英语教育",
+    "cat": "学前教育",
+    "score": 368
+   },
+   {
+    "name": "音乐教育",
+    "cat": "学前教育",
+    "score": 365
+   }
+  ]
+ },
+ {
+  "name": "山东工业职业学院",
+  "city": "淄博",
+  "phone": "0533-8407001",
+  "site": "https://www.sdgy.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "冶金技术",
+    "cat": "化工与环境",
+    "score": 340
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 355
+   },
+   {
+    "name": "数控技术",
+    "cat": "机械制造",
+    "score": 348
+   },
+   {
+    "name": "电气自动化技术",
+    "cat": "电气技术",
+    "score": 350
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 342
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 335
+   },
+   {
+    "name": "钢铁智能冶金技术",
+    "cat": "化工与环境",
+    "score": 345
+   }
+  ]
+ },
+ {
+  "name": "枣庄科技职业学院",
+  "city": "枣庄",
+  "phone": "0632-5650666",
+  "site": "https://www.zzkj.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 345
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 350
+   },
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 355
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 340
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 335
+   },
+   {
+    "name": "学前教育",
+    "cat": "学前教育",
+    "score": 342
+   }
+  ]
+ },
+ {
+  "name": "东营科技职业学院",
+  "city": "东营",
+  "phone": "0546-6881888",
+  "site": "https://www.dykj.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "石油化工技术",
+    "cat": "化工与环境",
+    "score": 340
+   },
+   {
+    "name": "应用化工技术",
+    "cat": "化工与环境",
+    "score": 345
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 348
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 338
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 332
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 335
+   }
+  ]
+ },
+ {
+  "name": "山东胜利职业学院",
+  "city": "东营",
+  "phone": "0546-8554912",
+  "site": "https://www.slzy.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "石油工程技术",
+    "cat": "化工与环境",
+    "score": 345
+   },
+   {
+    "name": "石油化工技术",
+    "cat": "化工与环境",
+    "score": 340
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 348
+   },
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 350
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 335
+   }
+  ]
+ },
+ {
+  "name": "烟台文化旅游职业学院",
+  "city": "烟台",
+  "phone": "0535-6911666",
+  "site": "https://www.ytwlv.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "旅游管理",
+    "cat": "旅游管理",
+    "score": 340
+   },
+   {
+    "name": "酒店管理与数字化运营",
+    "cat": "酒店管理",
+    "score": 345
+   },
+   {
+    "name": "烹饪工艺与营养",
+    "cat": "烹饪",
+    "score": 338
+   },
+   {
+    "name": "空中乘务",
+    "cat": "旅游管理",
+    "score": 332
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 328
+   }
+  ]
+ },
+ {
+  "name": "烟台幼儿师范高等专科学校",
+  "city": "烟台",
+  "phone": "0535-6912888",
+  "site": "https://www.ytpec.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "学前教育",
+    "cat": "学前教育",
+    "score": 365
+   },
+   {
+    "name": "早期教育",
+    "cat": "学前教育",
+    "score": 358
+   },
+   {
+    "name": "音乐教育",
+    "cat": "学前教育",
+    "score": 355
+   },
+   {
+    "name": "美术教育",
+    "cat": "学前教育",
+    "score": 350
+   }
+  ]
+ },
+ {
+  "name": "潍坊工程职业学院",
+  "city": "潍坊",
+  "phone": "0536-3276333",
+  "site": "https://www.wfec.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "学前教育",
+    "cat": "学前教育",
+    "score": 358
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 355
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 350
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 345
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 340
+   },
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 352
+   }
+  ]
+ },
+ {
+  "name": "潍坊护理职业学院",
+  "city": "潍坊",
+  "phone": "0536-3278777",
+  "site": "https://www.whvc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 365
+   },
+   {
+    "name": "助产",
+    "cat": "护理",
+    "score": 358
+   },
+   {
+    "name": "康复治疗技术",
+    "cat": "医学技术",
+    "score": 355
+   },
+   {
+    "name": "药学",
+    "cat": "药学",
+    "score": 360
+   },
+   {
+    "name": "医学检验技术",
+    "cat": "医学技术",
+    "score": 358
+   }
+  ]
+ },
+ {
+  "name": "潍坊环境工程职业学院",
+  "city": "潍坊",
+  "phone": "0536-7030777",
+  "site": "https://www.wfhee.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "环境工程技术",
+    "cat": "化工与环境",
+    "score": 340
+   },
+   {
+    "name": "环境监测技术",
+    "cat": "化工与环境",
+    "score": 338
+   },
+   {
+    "name": "应用化工技术",
+    "cat": "化工与环境",
+    "score": 342
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 345
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 330
+   }
+  ]
+ },
+ {
+  "name": "潍坊工商职业学院",
+  "city": "潍坊",
+  "phone": "0536-6050777",
+  "site": "https://www.wfgs.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "大数据与会计",
+    "cat": "财税",
+    "score": 345
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 338
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 348
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 340
+   },
+   {
+    "name": "学前教育",
+    "cat": "学前教育",
+    "score": 342
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 335
+   }
+  ]
+ },
+ {
+  "name": "潍坊食品科技职业学院",
+  "city": "潍坊",
+  "phone": "0536-5076777",
+  "site": "https://www.wfsp.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "食品质量与安全",
+    "cat": "药学",
+    "score": 340
+   },
+   {
+    "name": "食品检验检测技术",
+    "cat": "药学",
+    "score": 338
+   },
+   {
+    "name": "食品智能加工技术",
+    "cat": "药学",
+    "score": 342
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 328
+   }
+  ]
+ },
+ {
+  "name": "泰山护理职业学院",
+  "city": "泰安",
+  "phone": "0538-8082828",
+  "site": "https://www.tstc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 358
+   },
+   {
+    "name": "助产",
+    "cat": "护理",
+    "score": 352
+   },
+   {
+    "name": "康复治疗技术",
+    "cat": "医学技术",
+    "score": 350
+   },
+   {
+    "name": "药学",
+    "cat": "药学",
+    "score": 355
+   },
+   {
+    "name": "医学检验技术",
+    "cat": "医学技术",
+    "score": 353
+   }
+  ]
+ },
+ {
+  "name": "滨州科技职业学院",
+  "city": "滨州",
+  "phone": "0543-3750111",
+  "site": "https://www.bzkj.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 345
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 338
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 332
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 335
+   },
+   {
+    "name": "汽车检测与维修技术",
+    "cat": "车辆维修",
+    "score": 340
+   }
+  ]
+ },
+ {
+  "name": "日照航海工程职业学院",
+  "city": "日照",
+  "phone": "0633-8670000",
+  "site": "https://www.rzhm.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "航海技术",
+    "cat": "运输",
+    "score": 345
+   },
+   {
+    "name": "轮机工程技术",
+    "cat": "运输",
+    "score": 340
+   },
+   {
+    "name": "船舶工程技术",
+    "cat": "运输",
+    "score": 338
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 342
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 332
+   }
+  ]
+ },
+ {
+  "name": "山东化工职业学院",
+  "city": "淄博",
+  "phone": "0533-7591555",
+  "site": "https://www.sdhuagong.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "石油化工技术",
+    "cat": "化工与环境",
+    "score": 340
+   },
+   {
+    "name": "应用化工技术",
+    "cat": "化工与环境",
+    "score": 345
+   },
+   {
+    "name": "化学制药技术",
+    "cat": "药学",
+    "score": 342
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 348
+   },
+   {
+    "name": "分析检验技术",
+    "cat": "化工与环境",
+    "score": 338
+   }
+  ]
+ },
+ {
+  "name": "山东铝业职业学院",
+  "city": "威海",
+  "phone": "0631-3793001",
+  "site": "https://www.sdly.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "有色金属智能冶金技术",
+    "cat": "化工与环境",
+    "score": 335
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 345
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 338
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 330
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 332
+   }
+  ]
+ },
+ {
+  "name": "山东城市服务职业学院",
+  "city": "烟台",
+  "phone": "0535-2246622",
+  "site": "https://www.sdcs.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "烹饪工艺与营养",
+    "cat": "烹饪",
+    "score": 345
+   },
+   {
+    "name": "酒店管理与数字化运营",
+    "cat": "酒店管理",
+    "score": 340
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 335
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 338
+   },
+   {
+    "name": "旅游管理",
+    "cat": "旅游管理",
+    "score": 332
+   }
+  ]
+ },
+ {
+  "name": "山东文化艺术职业学院",
+  "city": "济南",
+  "phone": "0531-89701555",
+  "site": "https://www.sdwh.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "音乐表演",
+    "cat": "艺术设计",
+    "score": 335
+   },
+   {
+    "name": "舞蹈表演",
+    "cat": "艺术设计",
+    "score": 332
+   },
+   {
+    "name": "戏曲表演",
+    "cat": "艺术设计",
+    "score": 330
+   },
+   {
+    "name": "艺术设计",
+    "cat": "艺术设计",
+    "score": 338
+   },
+   {
+    "name": "文化创意与策划",
+    "cat": "数字媒体",
+    "score": 328
+   }
+  ]
+ },
+ {
+  "name": "山东外贸职业学院",
+  "city": "青岛",
+  "phone": "0532-55761088",
+  "site": "https://www.sdwm.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "国际经济与贸易",
+    "cat": "国际商务",
+    "score": 355
+   },
+   {
+    "name": "商务英语",
+    "cat": "国际商务",
+    "score": 350
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 348
+   },
+   {
+    "name": "会计",
+    "cat": "财税",
+    "score": 352
+   },
+   {
+    "name": "市场营销",
+    "cat": "市场营销",
+    "score": 345
+   },
+   {
+    "name": "软件技术",
+    "cat": "软件与应用技术",
+    "score": 342
+   }
+  ]
+ },
+ {
+  "name": "青岛工程职业学院",
+  "city": "青岛",
+  "phone": "0532-58266333",
+  "site": "https://www.qdgcedu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 355
+   },
+   {
+    "name": "数控技术",
+    "cat": "机械制造",
+    "score": 348
+   },
+   {
+    "name": "电气自动化技术",
+    "cat": "电气技术",
+    "score": 350
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 342
+   },
+   {
+    "name": "新能源汽车技术",
+    "cat": "车辆维修",
+    "score": 345
+   }
+  ]
+ },
+ {
+  "name": "青岛远洋船员职业学院",
+  "city": "青岛",
+  "phone": "0532-85752132",
+  "site": "https://www.qdmy.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "航海技术",
+    "cat": "运输",
+    "score": 358
+   },
+   {
+    "name": "轮机工程技术",
+    "cat": "运输",
+    "score": 355
+   },
+   {
+    "name": "船舶工程技术",
+    "cat": "运输",
+    "score": 350
+   },
+   {
+    "name": "港口与航运管理",
+    "cat": "运输",
+    "score": 345
+   }
+  ]
+ },
+ {
+  "name": "青岛航空科技职业学院",
+  "city": "青岛",
+  "phone": "0532-82431111",
+  "site": "https://www.qdhk.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "空中乘务",
+    "cat": "旅游管理",
+    "score": 345
+   },
+   {
+    "name": "民航运输服务",
+    "cat": "运输",
+    "score": 340
+   },
+   {
+    "name": "飞机机电设备维修",
+    "cat": "机电技术",
+    "score": 348
+   },
+   {
+    "name": "民航安全技术管理",
+    "cat": "运输",
+    "score": 338
+   }
+  ]
+ },
+ {
+  "name": "青岛求实职业技术学院",
+  "city": "青岛",
+  "phone": "0532-84930000",
+  "site": "https://www.qdqs.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 345
+   },
+   {
+    "name": "学前教育",
+    "cat": "学前教育",
+    "score": 340
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 338
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 332
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 342
+   }
+  ]
+ },
+ {
+  "name": "青岛恒星科技学院",
+  "city": "青岛",
+  "phone": "0532-86661234",
+  "site": "https://www.qdhx.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "学前教育",
+    "cat": "学前教育",
+    "score": 342
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 338
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 332
+   },
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 340
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 335
+   }
+  ]
+ },
+ {
+  "name": "青岛黄海学院",
+  "city": "青岛",
+  "phone": "0532-83175111",
+  "site": "https://www.qdhh.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 348
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 342
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 335
+   },
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 345
+   },
+   {
+    "name": "学前教育",
+    "cat": "学前教育",
+    "score": 340
+   }
+  ]
+ },
+ {
+  "name": "青岛滨海学院",
+  "city": "青岛",
+  "phone": "0532-86728008",
+  "site": "https://www.qdbinhai.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 350
+   },
+   {
+    "name": "学前教育",
+    "cat": "学前教育",
+    "score": 345
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 348
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 342
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 338
+   }
+  ]
+ },
+ {
+  "name": "青岛幼儿师范高等专科学校",
+  "city": "青岛",
+  "phone": "0532-58255268",
+  "site": "https://www.qdpec.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "学前教育",
+    "cat": "学前教育",
+    "score": 365
+   },
+   {
+    "name": "早期教育",
+    "cat": "学前教育",
+    "score": 358
+   },
+   {
+    "name": "音乐教育",
+    "cat": "学前教育",
+    "score": 355
+   },
+   {
+    "name": "美术教育",
+    "cat": "学前教育",
+    "score": 352
+   }
+  ]
+ },
+ {
+  "name": "德州科技职业学院",
+  "city": "德州",
+  "phone": "0534-7440000",
+  "site": "https://www.dzkj.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 345
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 338
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 332
+   },
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 340
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 335
+   }
+  ]
+ },
+ {
+  "name": "德州工程职业学院",
+  "city": "德州",
+  "phone": "0534-2691888",
+  "site": "https://www.dzgc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 335
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 340
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 332
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 328
+   }
+  ]
+ },
+ {
+  "name": "聊城科技职业学院",
+  "city": "聊城",
+  "phone": "0635-7112777",
+  "site": "https://www.lckj.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 342
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 335
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 330
+   },
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 338
+   }
+  ]
+ },
+ {
+  "name": "临沂科技职业学院",
+  "city": "临沂",
+  "phone": "0539-7571000",
+  "site": "https://www.lykj.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "现代农业技术",
+    "cat": "现代农艺",
+    "score": 335
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 342
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 338
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 340
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 335
+   }
+  ]
+ },
+ {
+  "name": "菏泽家政职业学院",
+  "city": "菏泽",
+  "phone": "0530-4682006",
+  "site": "https://www.hzjz.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 355
+   },
+   {
+    "name": "助产",
+    "cat": "护理",
+    "score": 350
+   },
+   {
+    "name": "康复治疗技术",
+    "cat": "医学技术",
+    "score": 348
+   },
+   {
+    "name": "学前教育",
+    "cat": "学前教育",
+    "score": 345
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 338
+   }
+  ]
+ },
+ {
+  "name": "菏泽牡丹数字科技职业学院",
+  "city": "菏泽",
+  "phone": "0530-5379666",
+  "site": "https://www.hzmd.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "数字媒体技术",
+    "cat": "数字媒体",
+    "score": 335
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 332
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 328
+   },
+   {
+    "name": "大数据技术",
+    "cat": "软件与应用技术",
+    "score": 330
+   }
+  ]
+ },
+ {
+  "name": "曲阜远东职业技术学院",
+  "city": "济宁",
+  "phone": "0537-7355999",
+  "site": "https://www.qfyuandong.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "学前教育",
+    "cat": "学前教育",
+    "score": 342
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 335
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 330
+   },
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 338
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 340
+   }
+  ]
+ },
+ {
+  "name": "山东理工职业学院",
+  "city": "济宁",
+  "phone": "0537-3617777",
+  "site": "https://www.sdlg.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 358
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 350
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 352
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 345
+   },
+   {
+    "name": "会计",
+    "cat": "财税",
+    "score": 355
+   },
+   {
+    "name": "新能源汽车技术",
+    "cat": "车辆维修",
+    "score": 348
+   }
+  ]
+ },
+ {
+  "name": "烟台南山学院",
+  "city": "烟台",
+  "phone": "0535-8738111",
+  "site": "https://www.ytns.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 348
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 342
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 335
+   },
+   {
+    "name": "服装设计与工艺",
+    "cat": "服装",
+    "score": 338
+   },
+   {
+    "name": "航空服务",
+    "cat": "旅游管理",
+    "score": 340
+   }
+  ]
+ },
+ {
+  "name": "烟台黄金职业学院",
+  "city": "烟台",
+  "phone": "0535-8359666",
+  "site": "https://www.ytgold.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "矿产地质勘查",
+    "cat": "化工与环境",
+    "score": 335
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 340
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 332
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 335
+   }
+  ]
+ },
+ {
+  "name": "烟台科技学院",
+  "city": "烟台",
+  "phone": "0535-5777799",
+  "site": "https://www.ytkj.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 342
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 335
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 345
+   },
+   {
+    "name": "学前教育",
+    "cat": "学前教育",
+    "score": 340
+   }
+  ]
+ },
+ {
+  "name": "烟台城市科技职业学院",
+  "city": "烟台",
+  "phone": "0535-6019111",
+  "site": "https://www.ytcskj.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 342
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 335
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 330
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 332
+   }
+  ]
+ },
+ {
+  "name": "山东华宇工学院",
+  "city": "德州",
+  "phone": "0534-2551666",
+  "site": "https://www.sdhy.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 348
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 342
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 335
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 338
+   }
+  ]
+ },
+ {
+  "name": "山东圣翰财贸职业学院",
+  "city": "济南",
+  "phone": "0531-87596666",
+  "site": "https://www.sdsh.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "大数据与会计",
+    "cat": "财税",
+    "score": 342
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 335
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 338
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 332
+   },
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 340
+   }
+  ]
+ },
+ {
+  "name": "山东现代学院",
+  "city": "济南",
+  "phone": "0531-89701555",
+  "site": "https://www.sdxiandai.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 348
+   },
+   {
+    "name": "学前教育",
+    "cat": "学前教育",
+    "score": 342
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 338
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 332
+   }
+  ]
+ },
+ {
+  "name": "山东工程职业技术大学",
+  "city": "济南",
+  "phone": "0531-85639999",
+  "site": "https://www.sdgc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 355
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 348
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 342
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 338
+   },
+   {
+    "name": "汽车检测与维修技术",
+    "cat": "车辆维修",
+    "score": 345
+   }
+  ]
+ },
+ {
+  "name": "山东力明科技职业学院",
+  "city": "泰安",
+  "phone": "0538-2091666",
+  "site": "https://www.sdliming.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 345
+   },
+   {
+    "name": "临床医学",
+    "cat": "医学技术",
+    "score": 355
+   },
+   {
+    "name": "口腔医学技术",
+    "cat": "医学技术",
+    "score": 350
+   },
+   {
+    "name": "中医学",
+    "cat": "医学技术",
+    "score": 348
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 335
+   }
+  ]
+ },
+ {
+  "name": "山东文化产业职业学院",
+  "city": "青岛",
+  "phone": "0532-58577777",
+  "site": "https://www.sdwhcy.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "文化创意与策划",
+    "cat": "数字媒体",
+    "score": 332
+   },
+   {
+    "name": "艺术设计",
+    "cat": "艺术设计",
+    "score": 335
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 328
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 330
+   }
+  ]
+ },
+ {
+  "name": "山东艺术设计职业学院",
+  "city": "济南",
+  "phone": "0531-89847777",
+  "site": "https://www.sdys.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "艺术设计",
+    "cat": "艺术设计",
+    "score": 335
+   },
+   {
+    "name": "数字媒体艺术设计",
+    "cat": "数字媒体",
+    "score": 338
+   },
+   {
+    "name": "环境艺术设计",
+    "cat": "艺术设计",
+    "score": 332
+   },
+   {
+    "name": "广告艺术设计",
+    "cat": "艺术设计",
+    "score": 330
+   }
+  ]
+ },
+ {
+  "name": "山东凯文科技职业学院",
+  "city": "济南",
+  "phone": "0531-81299999",
+  "site": "https://www.sdkw.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 342
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 335
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 330
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 332
+   }
+  ]
+ },
+ {
+  "name": "山东英才学院",
+  "city": "济南",
+  "phone": "0531-88253000",
+  "site": "https://www.sdyingcai.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "学前教育",
+    "cat": "学前教育",
+    "score": 345
+   },
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 348
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 342
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 335
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 345
+   }
+  ]
+ },
+ {
+  "name": "泰山科技学院",
+  "city": "泰安",
+  "phone": "0538-5056111",
+  "site": "https://www.tstk.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 342
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 335
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 330
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 332
+   },
+   {
+    "name": "大数据技术",
+    "cat": "软件与应用技术",
+    "score": 338
+   }
+  ]
+ },
+ {
+  "name": "山东职业学院",
+  "city": "济南",
+  "phone": "0531-88396998",
+  "site": "https://www.sdp.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机械制造及自动化",
+    "cat": "机械制造",
+    "score": 406
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 405
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 382
+   },
+   {
+    "name": "电气自动化技术",
+    "cat": "电气技术",
+    "score": 327
+   }
+  ]
+ },
+ {
+  "name": "威海职业学院",
+  "city": "威海",
+  "phone": "0631-5700555",
+  "site": "https://www.whvc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机械制造及自动化",
+    "cat": "机械制造",
+    "score": 361
+   },
+   {
+    "name": "工业机器人技术",
+    "cat": "机电技术",
+    "score": 363
+   },
+   {
+    "name": "智能焊接技术",
+    "cat": "设备维修",
+    "score": 325
+   },
+   {
+    "name": "数字媒体技术",
+    "cat": "数字媒体",
+    "score": 309
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 298
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 340
+   }
+  ]
+ },
+ {
+  "name": "青岛港湾职业技术学院",
+  "city": "青岛",
+  "phone": "0532-81735177",
+  "site": "https://www.qdgw.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 385
+   },
+   {
+    "name": "电气自动化技术",
+    "cat": "电气技术",
+    "score": 375
+   },
+   {
+    "name": "港口机械与智能控制",
+    "cat": "机电技术",
+    "score": 365
+   },
+   {
+    "name": "航海技术",
+    "cat": "运输",
+    "score": 355
+   },
+   {
+    "name": "轮机工程技术",
+    "cat": "运输",
+    "score": 350
+   },
+   {
+    "name": "船舶工程技术",
+    "cat": "运输",
+    "score": 345
+   },
+   {
+    "name": "港口与航运管理",
+    "cat": "运输",
+    "score": 340
+   },
+   {
+    "name": "现代物流管理",
+    "cat": "物流管理",
+    "score": 335
+   },
+   {
+    "name": "集装箱运输管理",
+    "cat": "运输",
+    "score": 330
+   },
+   {
+    "name": "汽车检测与维修技术",
+    "cat": "车辆维修",
+    "score": 360
+   },
+   {
+    "name": "新能源汽车技术",
+    "cat": "车辆维修",
+    "score": 355
+   },
+   {
+    "name": "汽车技术服务与营销",
+    "cat": "车辆维修",
+    "score": 348
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 352
+   },
+   {
+    "name": "工程造价",
+    "cat": "建筑",
+    "score": 348
+   },
+   {
+    "name": "建筑装饰工程技术",
+    "cat": "建筑",
+    "score": 345
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 358
+   },
+   {
+    "name": "软件技术",
+    "cat": "软件与应用技术",
+    "score": 355
+   },
+   {
+    "name": "大数据技术",
+    "cat": "软件与应用技术",
+    "score": 352
+   },
+   {
+    "name": "电子信息工程技术",
+    "cat": "电子技术",
+    "score": 350
+   },
+   {
+    "name": "物联网应用技术",
+    "cat": "电子技术",
+    "score": 348
+   },
+   {
+    "name": "人工智能技术应用",
+    "cat": "电子技术",
+    "score": 345
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 342
+   },
+   {
+    "name": "跨境电子商务",
+    "cat": "国际商务",
+    "score": 283
+   },
+   {
+    "name": "国际经济与贸易",
+    "cat": "国际商务",
+    "score": 335
+   },
+   {
+    "name": "会计",
+    "cat": "财税",
+    "score": 365
+   },
+   {
+    "name": "大数据与会计",
+    "cat": "财税",
+    "score": 362
+   },
+   {
+    "name": "市场营销",
+    "cat": "市场营销",
+    "score": 340
+   },
+   {
+    "name": "旅游管理",
+    "cat": "旅游管理",
+    "score": 338
+   },
+   {
+    "name": "酒店管理与数字化运营",
+    "cat": "酒店管理",
+    "score": 332
+   }
+  ]
+ },
+ {
+  "name": "枣庄职业学院",
+  "city": "枣庄",
+  "phone": "0632-8628111",
+  "site": "https://www.zzvc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机械制造及自动化",
+    "cat": "机械制造",
+    "score": 365
+   },
+   {
+    "name": "数控技术",
+    "cat": "机械制造",
+    "score": 355
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 358
+   },
+   {
+    "name": "电气自动化技术",
+    "cat": "电气技术",
+    "score": 352
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 350
+   },
+   {
+    "name": "软件技术",
+    "cat": "软件与应用技术",
+    "score": 348
+   },
+   {
+    "name": "汽车制造与试验技术",
+    "cat": "车辆维修",
+    "score": 245
+   },
+   {
+    "name": "新能源汽车技术",
+    "cat": "车辆维修",
+    "score": 335
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 340
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 332
+   }
+  ]
+ },
+ {
+  "name": "莱芜职业技术学院",
+  "city": "济南",
+  "phone": "0531-76267518",
+  "site": "https://www.lwvc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 360
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 335
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 328
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 320
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 315
+   },
+   {
+    "name": "会计",
+    "cat": "财税",
+    "score": 325
+   },
+   {
+    "name": "学前教育",
+    "cat": "学前教育",
+    "score": 330
+   },
+   {
+    "name": "汽车检测与维修技术",
+    "cat": "车辆维修",
+    "score": 310
+   },
+   {
+    "name": "电气自动化技术",
+    "cat": "电气技术",
+    "score": 318
+   },
+   {
+    "name": "食品检验检测技术",
+    "cat": "药学",
+    "score": 322
+   },
+   {
+    "name": "康复治疗技术",
+    "cat": "医学技术",
+    "score": 328
+   }
+  ]
+ },
+ {
+  "name": "菏泽医学专科学校",
+  "city": "菏泽",
+  "phone": "0530-5926111",
+  "site": "https://www.hzmc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "临床医学",
+    "cat": "医学技术",
+    "score": 315
+   },
+   {
+    "name": "智慧健康养老服务与管理",
+    "cat": "护理",
+    "score": 338
+   },
+   {
+    "name": "药品经营与管理",
+    "cat": "药学",
+    "score": 315
+   }
+  ]
+ },
+ {
+  "name": "山东医学高等专科学校",
+  "city": "临沂",
+  "phone": "0539-8015933",
+  "site": "https://www.sdmc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "临床医学",
+    "cat": "医学技术",
+    "score": 338
+   },
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 338
+   },
+   {
+    "name": "医疗器械维护与管理",
+    "cat": "机电技术",
+    "score": 254
+   }
+  ]
+ },
+ {
+  "name": "山东交通职业学院",
+  "city": "潍坊",
+  "phone": "0536-8781827",
+  "site": "https://www.sdjt.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 404
+   },
+   {
+    "name": "汽车检测与维修技术",
+    "cat": "车辆维修",
+    "score": 389
+   },
+   {
+    "name": "道路与桥梁工程技术",
+    "cat": "建筑",
+    "score": 265
+   },
+   {
+    "name": "物流管理",
+    "cat": "物流管理",
+    "score": 358
+   },
+   {
+    "name": "航海技术",
+    "cat": "运输",
+    "score": 345
+   },
+   {
+    "name": "道路工程造价",
+    "cat": "建筑",
+    "score": 285
+   }
+  ]
+ },
+ {
+  "name": "山东药品食品职业学院",
+  "city": "威海",
+  "phone": "0631-5712888",
+  "site": "https://www.sdphf.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "医学检验技术",
+    "cat": "医学技术",
+    "score": 388
+   },
+   {
+    "name": "药学",
+    "cat": "药学",
+    "score": 358
+   },
+   {
+    "name": "中药学",
+    "cat": "药学",
+    "score": 365
+   },
+   {
+    "name": "中医养生保健",
+    "cat": "药学",
+    "score": 374
+   },
+   {
+    "name": "药品生产技术",
+    "cat": "药学",
+    "score": 350
+   },
+   {
+    "name": "药品质量与安全",
+    "cat": "药学",
+    "score": 348
+   },
+   {
+    "name": "药品经营与管理",
+    "cat": "药学",
+    "score": 345
+   },
+   {
+    "name": "医疗器械维护与管理",
+    "cat": "机电技术",
+    "score": 342
+   },
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 355
+   },
+   {
+    "name": "康复治疗技术",
+    "cat": "医学技术",
+    "score": 352
+   },
+   {
+    "name": "食品质量与安全",
+    "cat": "药学",
+    "score": 340
+   },
+   {
+    "name": "食品检验检测技术",
+    "cat": "药学",
+    "score": 338
+   },
+   {
+    "name": "数字媒体技术",
+    "cat": "数字媒体",
+    "score": 299
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 269
+   },
+   {
+    "name": "现代物流管理",
+    "cat": "物流管理",
+    "score": 332
+   },
+   {
+    "name": "会计",
+    "cat": "财税",
+    "score": 335
+   }
+  ]
+ },
+ {
+  "name": "山东轻工职业学院",
+  "city": "淄博",
+  "phone": "0533-6811618",
+  "site": "https://www.sdltc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "智能制造装备技术",
+    "cat": "机电技术",
+    "score": 341
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 326
+   },
+   {
+    "name": "工业机器人技术",
+    "cat": "机电技术",
+    "score": 318
+   },
+   {
+    "name": "电气自动化技术",
+    "cat": "电气技术",
+    "score": 312
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 305
+   },
+   {
+    "name": "软件技术",
+    "cat": "软件与应用技术",
+    "score": 302
+   },
+   {
+    "name": "人工智能技术应用",
+    "cat": "电子技术",
+    "score": 266
+   },
+   {
+    "name": "大数据技术",
+    "cat": "软件与应用技术",
+    "score": 298
+   },
+   {
+    "name": "物联网应用技术",
+    "cat": "电子技术",
+    "score": 295
+   },
+   {
+    "name": "数字媒体技术",
+    "cat": "数字媒体",
+    "score": 320
+   },
+   {
+    "name": "动漫制作技术",
+    "cat": "数字媒体",
+    "score": 314
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 305
+   },
+   {
+    "name": "跨境电子商务",
+    "cat": "国际商务",
+    "score": 289
+   },
+   {
+    "name": "现代物流管理",
+    "cat": "物流管理",
+    "score": 298
+   },
+   {
+    "name": "大数据与会计",
+    "cat": "财税",
+    "score": 309
+   },
+   {
+    "name": "会计信息管理",
+    "cat": "财税",
+    "score": 302
+   },
+   {
+    "name": "市场营销",
+    "cat": "市场营销",
+    "score": 298
+   },
+   {
+    "name": "服装设计与工艺",
+    "cat": "服装",
+    "score": 287
+   },
+   {
+    "name": "应用化工技术",
+    "cat": "化工与环境",
+    "score": 318
+   }
+  ]
+ },
+ {
+  "name": "山东服装职业学院",
+  "city": "泰安",
+  "phone": "0538-2182777",
+  "site": "https://www.sdfz.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "数字化设计与制造技术",
+    "cat": "机电技术",
+    "score": 313
+   },
+   {
+    "name": "服装设计与工艺",
+    "cat": "服装",
+    "score": 300
+   },
+   {
+    "name": "现代纺织技术",
+    "cat": "服装",
+    "score": 287
+   },
+   {
+    "name": "计算机网络技术",
+    "cat": "软件与应用技术",
+    "score": 286
+   },
+   {
+    "name": "数字媒体艺术设计",
+    "cat": "数字媒体",
+    "score": 280
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 298
+   },
+   {
+    "name": "国际经济与贸易",
+    "cat": "国际商务",
+    "score": 171
+   },
+   {
+    "name": "酒店管理与数字化运营",
+    "cat": "酒店管理",
+    "score": 289
+   },
+   {
+    "name": "旅游管理",
+    "cat": "旅游管理",
+    "score": 275
+   },
+   {
+    "name": "室内艺术设计",
+    "cat": "艺术设计",
+    "score": 276
+   },
+   {
+    "name": "学前教育",
+    "cat": "学前教育",
+    "score": 285
+   }
+  ]
+ },
+ {
+  "name": "山东电子职业技术学院",
+  "city": "济南",
+  "phone": "0531-83118111",
+  "site": "https://www.sdcet.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "数字媒体技术",
+    "cat": "数字媒体",
+    "score": 298
+   },
+   {
+    "name": "现代通信技术",
+    "cat": "网络技术",
+    "score": 266
+   },
+   {
+    "name": "移动应用开发",
+    "cat": "软件与应用技术",
+    "score": 263
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 258
+   }
+  ]
+ },
+ {
+  "name": "济南护理职业学院",
+  "city": "济南",
+  "phone": "0531-58953666",
+  "site": "https://www.jnnvc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "护理",
+    "cat": "护理",
+    "score": 345
+   },
+   {
+    "name": "助产",
+    "cat": "护理",
+    "score": 340
+   },
+   {
+    "name": "康复治疗技术",
+    "cat": "医学技术",
+    "score": 338
+   },
+   {
+    "name": "智慧健康养老服务与管理",
+    "cat": "护理",
+    "score": 358
+   },
+   {
+    "name": "智能医疗装备技术",
+    "cat": "机电技术",
+    "score": 259
+   }
+  ]
+ },
+ {
+  "name": "菏泽职业学院",
+  "city": "菏泽",
+  "phone": "0530-3817001",
+  "site": "https://www.hzvc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 285
+   },
+   {
+    "name": "计算机应用技术(数字媒体)",
+    "cat": "数字媒体",
+    "score": 272
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 309
+   },
+   {
+    "name": "药品生物技术",
+    "cat": "药学",
+    "score": 305
+   },
+   {
+    "name": "大数据与会计",
+    "cat": "财税",
+    "score": 268
+   },
+   {
+    "name": "会计信息管理",
+    "cat": "财税",
+    "score": 274
+   },
+   {
+    "name": "动漫制作技术",
+    "cat": "数字媒体",
+    "score": 263
+   },
+   {
+    "name": "汽车检测与维修技术",
+    "cat": "车辆维修",
+    "score": 264
+   },
+   {
+    "name": "城市轨道交通运营管理",
+    "cat": "运输",
+    "score": 264
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 241
+   },
+   {
+    "name": "旅游管理",
+    "cat": "旅游管理",
+    "score": 241
+   },
+   {
+    "name": "应用化工技术",
+    "cat": "化工与环境",
+    "score": 287
+   },
+   {
+    "name": "电气自动化技术",
+    "cat": "电气技术",
+    "score": 234
+   },
+   {
+    "name": "工程造价",
+    "cat": "建筑",
+    "score": 236
+   },
+   {
+    "name": "建筑装饰工程技术",
+    "cat": "建筑",
+    "score": 222
+   },
+   {
+    "name": "现代物流管理",
+    "cat": "物流管理",
+    "score": 202
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 198
+   }
+  ]
+ },
+ {
+  "name": "日照职业技术学院",
+  "city": "日照",
+  "phone": "0633-8172000",
+  "site": "https://www.rzvc.edu.cn/zsb",
+  "majors": [
+   {
+    "name": "空中乘务",
+    "cat": "酒店管理",
+    "score": 295
+   },
+   {
+    "name": "空中乘务",
+    "cat": "旅游管理",
+    "score": 257
+   }
+  ]
+ },
+ {
+  "name": "民政职业大学",
+  "city": "跨省",
+  "phone": "010-61591716",
+  "site": "https://www.bcsa.edu.cn",
+  "majors": [
+   {
+    "name": "现代殡葬技术与管理",
+    "cat": "公共服务",
+    "score": 320
+   },
+   {
+    "name": "社会工作",
+    "cat": "公共服务",
+    "score": 305
+   },
+   {
+    "name": "民政服务与管理",
+    "cat": "公共服务",
+    "score": 298
+   }
+  ]
+ },
+ {
+  "name": "长沙民政职业技术学院",
+  "city": "跨省",
+  "phone": "0731-82763288",
+  "site": "https://www.csmz.edu.cn",
+  "majors": [
+   {
+    "name": "现代殡葬技术与管理",
+    "cat": "公共服务",
+    "score": 335
+   },
+   {
+    "name": "社会工作",
+    "cat": "公共服务",
+    "score": 315
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 305
+   }
+  ]
+ },
+ {
+  "name": "新疆兵团兴新职业技术学院",
+  "city": "跨省",
+  "phone": "0996-2119111",
+  "site": "https://www.xbxzy.edu.cn",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 295
+   },
+   {
+    "name": "建筑工程技术",
+    "cat": "建筑",
+    "score": 285
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 278
+   }
+  ]
+ },
+ {
+  "name": "铁门关职业技术学院",
+  "city": "跨省",
+  "phone": "0996-2032111",
+  "site": "https://www.tmgezy.edu.cn",
+  "majors": [
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 285
+   },
+   {
+    "name": "计算机应用技术",
+    "cat": "软件与应用技术",
+    "score": 278
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 272
+   }
+  ]
+ },
+ {
+  "name": "塔里木职业技术学院",
+  "city": "跨省",
+  "phone": "0997-4610111",
+  "site": "https://www.tlmzy.edu.cn",
+  "majors": [
+   {
+    "name": "现代农业技术",
+    "cat": "现代农艺",
+    "score": 275
+   },
+   {
+    "name": "机电一体化技术",
+    "cat": "机电技术",
+    "score": 282
+   },
+   {
+    "name": "电子商务",
+    "cat": "电子商务",
+    "score": 268
+   }
+  ]
+ }
+];
+const CATS = {
+ "公共服务": [
+  [
+   "长沙民政职业技术学院",
+   "现代殡葬技术与管理",
+   335
+  ],
+  [
+   "民政职业大学",
+   "现代殡葬技术与管理",
+   320
+  ],
+  [
+   "长沙民政职业技术学院",
+   "社会工作",
+   315
+  ],
+  [
+   "民政职业大学",
+   "社会工作",
+   305
+  ],
+  [
+   "民政职业大学",
+   "民政服务与管理",
+   298
+  ]
+ ],
+ "化工与环境": [
+  [
+   "淄博职业学院",
+   "应用化工技术",
+   428
+  ],
+  [
+   "青岛职业技术学院",
+   "应用化工技术",
+   415
+  ],
+  [
+   "潍坊职业学院",
+   "分析检验技术",
+   379
+  ],
+  [
+   "潍坊职业学院",
+   "应用化工技术",
+   378
+  ],
+  [
+   "潍坊职业学院",
+   "化妆品技术",
+   378
+  ],
+  [
+   "烟台职业学院",
+   "应用化工技术",
+   372
+  ],
+  [
+   "山东商务职业学院",
+   "粮食工程技术与管理",
+   345
+  ],
+  [
+   "山东工业职业学院",
+   "钢铁智能冶金技术",
+   345
+  ],
+  [
+   "东营科技职业学院",
+   "应用化工技术",
+   345
+  ],
+  [
+   "山东胜利职业学院",
+   "石油工程技术",
+   345
+  ],
+  [
+   "山东化工职业学院",
+   "应用化工技术",
+   345
+  ],
+  [
+   "潍坊环境工程职业学院",
+   "应用化工技术",
+   342
+  ],
+  [
+   "山东科技职业学院",
+   "应用化工技术",
+   340
+  ],
+  [
+   "山东工业职业学院",
+   "冶金技术",
+   340
+  ],
+  [
+   "东营科技职业学院",
+   "石油化工技术",
+   340
+  ],
+  [
+   "山东胜利职业学院",
+   "石油化工技术",
+   340
+  ],
+  [
+   "潍坊环境工程职业学院",
+   "环境工程技术",
+   340
+  ],
+  [
+   "山东化工职业学院",
+   "石油化工技术",
+   340
+  ],
+  [
+   "潍坊环境工程职业学院",
+   "环境监测技术",
+   338
+  ],
+  [
+   "山东化工职业学院",
+   "分析检验技术",
+   338
+  ],
+  [
+   "山东铝业职业学院",
+   "有色金属智能冶金技术",
+   335
+  ],
+  [
+   "烟台黄金职业学院",
+   "矿产地质勘查",
+   335
+  ],
+  [
+   "山东轻工职业学院",
+   "应用化工技术",
+   318
+  ],
+  [
+   "菏泽职业学院",
+   "应用化工技术",
+   287
+  ]
+ ],
+ "医学技术": [
+  [
+   "淄博职业学院",
+   "口腔医学技术",
+   458
+  ],
+  [
+   "淄博职业学院",
+   "临床医学",
+   444
+  ],
+  [
+   "淄博职业学院",
+   "康复治疗技术",
+   442
+  ],
+  [
+   "山东药品食品职业学院",
+   "医学检验技术",
+   388
+  ],
+  [
+   "聊城职业技术学院",
+   "医学检验技术",
+   358
+  ],
+  [
+   "潍坊护理职业学院",
+   "医学检验技术",
+   358
+  ],
+  [
+   "潍坊护理职业学院",
+   "康复治疗技术",
+   355
+  ],
+  [
+   "山东力明科技职业学院",
+   "临床医学",
+   355
+  ],
+  [
+   "泰山护理职业学院",
+   "医学检验技术",
+   353
+  ],
+  [
+   "山东药品食品职业学院",
+   "康复治疗技术",
+   352
+  ],
+  [
+   "泰山护理职业学院",
+   "康复治疗技术",
+   350
+  ],
+  [
+   "山东力明科技职业学院",
+   "口腔医学技术",
+   350
+  ],
+  [
+   "菏泽家政职业学院",
+   "康复治疗技术",
+   348
+  ],
+  [
+   "山东力明科技职业学院",
+   "中医学",
+   348
+  ],
+  [
+   "山东医学高等专科学校",
+   "临床医学",
+   338
+  ],
+  [
+   "济南护理职业学院",
+   "康复治疗技术",
+   338
+  ],
+  [
+   "莱芜职业技术学院",
+   "康复治疗技术",
+   328
+  ],
+  [
+   "菏泽医学专科学校",
+   "临床医学",
+   315
+  ]
+ ],
+ "国际商务": [
+  [
+   "潍坊职业学院",
+   "商务英语",
+   357
+  ],
+  [
+   "山东外贸职业学院",
+   "国际经济与贸易",
+   355
+  ],
+  [
+   "潍坊职业学院",
+   "国际经济与贸易",
+   351
+  ],
+  [
+   "山东外贸职业学院",
+   "商务英语",
+   350
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "国际经济与贸易",
+   335
+  ],
+  [
+   "山东经贸职业学院",
+   "商务英语",
+   320
+  ],
+  [
+   "山东轻工职业学院",
+   "跨境电子商务",
+   289
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "跨境电子商务",
+   283
+  ],
+  [
+   "山东服装职业学院",
+   "国际经济与贸易",
+   171
+  ]
+ ],
+ "学前教育": [
+  [
+   "潍坊职业学院",
+   "学前教育(师范类)",
+   393
+  ],
+  [
+   "淄博师范高等专科学校",
+   "学前教育",
+   385
+  ],
+  [
+   "淄博师范高等专科学校",
+   "小学教育",
+   378
+  ],
+  [
+   "淄博师范高等专科学校",
+   "语文教育",
+   375
+  ],
+  [
+   "淄博师范高等专科学校",
+   "数学教育",
+   372
+  ],
+  [
+   "淄博师范高等专科学校",
+   "英语教育",
+   368
+  ],
+  [
+   "淄博师范高等专科学校",
+   "音乐教育",
+   365
+  ],
+  [
+   "烟台幼儿师范高等专科学校",
+   "学前教育",
+   365
+  ],
+  [
+   "青岛幼儿师范高等专科学校",
+   "学前教育",
+   365
+  ],
+  [
+   "烟台幼儿师范高等专科学校",
+   "早期教育",
+   358
+  ],
+  [
+   "潍坊工程职业学院",
+   "学前教育",
+   358
+  ],
+  [
+   "青岛幼儿师范高等专科学校",
+   "早期教育",
+   358
+  ],
+  [
+   "烟台幼儿师范高等专科学校",
+   "音乐教育",
+   355
+  ],
+  [
+   "青岛幼儿师范高等专科学校",
+   "音乐教育",
+   355
+  ],
+  [
+   "青岛幼儿师范高等专科学校",
+   "美术教育",
+   352
+  ],
+  [
+   "烟台幼儿师范高等专科学校",
+   "美术教育",
+   350
+  ],
+  [
+   "青岛滨海学院",
+   "学前教育",
+   345
+  ],
+  [
+   "菏泽家政职业学院",
+   "学前教育",
+   345
+  ],
+  [
+   "山东英才学院",
+   "学前教育",
+   345
+  ],
+  [
+   "枣庄科技职业学院",
+   "学前教育",
+   342
+  ],
+  [
+   "潍坊工商职业学院",
+   "学前教育",
+   342
+  ],
+  [
+   "青岛恒星科技学院",
+   "学前教育",
+   342
+  ],
+  [
+   "曲阜远东职业技术学院",
+   "学前教育",
+   342
+  ],
+  [
+   "山东现代学院",
+   "学前教育",
+   342
+  ],
+  [
+   "聊城职业技术学院",
+   "学前教育",
+   340
+  ],
+  [
+   "青岛求实职业技术学院",
+   "学前教育",
+   340
+  ],
+  [
+   "青岛黄海学院",
+   "学前教育",
+   340
+  ],
+  [
+   "烟台科技学院",
+   "学前教育",
+   340
+  ],
+  [
+   "莱芜职业技术学院",
+   "学前教育",
+   330
+  ],
+  [
+   "山东服装职业学院",
+   "学前教育",
+   285
+  ]
+ ],
+ "市场营销": [
+  [
+   "淄博职业学院",
+   "市场营销",
+   402
+  ],
+  [
+   "潍坊职业学院",
+   "市场营销",
+   355
+  ],
+  [
+   "山东商业职业技术学院",
+   "市场营销",
+   355
+  ],
+  [
+   "山东旅游职业学院",
+   "会展策划与管理",
+   350
+  ],
+  [
+   "青岛酒店管理职业技术学院",
+   "会展策划与管理",
+   350
+  ],
+  [
+   "山东外贸职业学院",
+   "市场营销",
+   345
+  ],
+  [
+   "山东经贸职业学院",
+   "市场营销",
+   340
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "市场营销",
+   340
+  ],
+  [
+   "山东轻工职业学院",
+   "市场营销",
+   298
+  ]
+ ],
+ "建筑": [
+  [
+   "淄博职业学院",
+   "工程造价",
+   398
+  ],
+  [
+   "烟台职业学院",
+   "建筑工程技术",
+   387
+  ],
+  [
+   "山东城市建设职业学院",
+   "建筑工程技术",
+   385
+  ],
+  [
+   "山东职业学院",
+   "建筑工程技术",
+   382
+  ],
+  [
+   "山东城市建设职业学院",
+   "工程造价",
+   378
+  ],
+  [
+   "山东城市建设职业学院",
+   "建筑设计",
+   370
+  ],
+  [
+   "山东城市建设职业学院",
+   "建筑装饰工程技术",
+   365
+  ],
+  [
+   "山东水利职业学院",
+   "水利水电建筑工程",
+   365
+  ],
+  [
+   "济南工程职业技术学院",
+   "建筑工程技术",
+   365
+  ],
+  [
+   "山东城市建设职业学院",
+   "市政工程技术",
+   360
+  ],
+  [
+   "山东水利职业学院",
+   "水利工程",
+   358
+  ],
+  [
+   "济南工程职业技术学院",
+   "工程造价",
+   358
+  ],
+  [
+   "潍坊职业学院",
+   "建筑工程技术",
+   357
+  ],
+  [
+   "山东城市建设职业学院",
+   "道路与桥梁工程技术",
+   355
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "建筑工程技术",
+   352
+  ],
+  [
+   "山东城市建设职业学院",
+   "给排水工程技术",
+   350
+  ],
+  [
+   "山东水利职业学院",
+   "建筑工程技术",
+   350
+  ],
+  [
+   "济南工程职业技术学院",
+   "建筑装饰工程技术",
+   350
+  ],
+  [
+   "济南职业学院",
+   "建筑工程技术",
+   350
+  ],
+  [
+   "山东理工职业学院",
+   "建筑工程技术",
+   350
+  ],
+  [
+   "山东工程职业技术大学",
+   "建筑工程技术",
+   348
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "工程造价",
+   348
+  ],
+  [
+   "山东科技职业学院",
+   "建筑工程技术",
+   345
+  ],
+  [
+   "泰山职业技术学院",
+   "建筑工程技术",
+   345
+  ],
+  [
+   "济南工程职业技术学院",
+   "城市轨道交通工程技术",
+   345
+  ],
+  [
+   "枣庄科技职业学院",
+   "建筑工程技术",
+   345
+  ],
+  [
+   "潍坊工程职业学院",
+   "建筑工程技术",
+   345
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "建筑装饰工程技术",
+   345
+  ],
+  [
+   "山东城市建设职业学院",
+   "房地产经营与管理",
+   340
+  ],
+  [
+   "临沂职业学院",
+   "建筑工程技术",
+   340
+  ],
+  [
+   "枣庄职业学院",
+   "建筑工程技术",
+   340
+  ],
+  [
+   "山东华宇工学院",
+   "建筑工程技术",
+   338
+  ],
+  [
+   "烟台工程职业技术学院",
+   "建筑工程技术",
+   335
+  ],
+  [
+   "德州职业技术学院",
+   "建筑工程技术",
+   335
+  ],
+  [
+   "山东商务职业学院",
+   "建筑工程技术",
+   335
+  ],
+  [
+   "东营科技职业学院",
+   "建筑工程技术",
+   335
+  ],
+  [
+   "潍坊工商职业学院",
+   "建筑工程技术",
+   335
+  ],
+  [
+   "滨州科技职业学院",
+   "建筑工程技术",
+   335
+  ],
+  [
+   "青岛恒星科技学院",
+   "建筑工程技术",
+   335
+  ],
+  [
+   "德州科技职业学院",
+   "建筑工程技术",
+   335
+  ],
+  [
+   "德州工程职业学院",
+   "建筑工程技术",
+   335
+  ],
+  [
+   "临沂科技职业学院",
+   "建筑工程技术",
+   335
+  ],
+  [
+   "聊城职业技术学院",
+   "建筑工程技术",
+   332
+  ],
+  [
+   "山东铝业职业学院",
+   "建筑工程技术",
+   332
+  ],
+  [
+   "烟台城市科技职业学院",
+   "建筑工程技术",
+   332
+  ],
+  [
+   "山东圣翰财贸职业学院",
+   "建筑工程技术",
+   332
+  ],
+  [
+   "山东凯文科技职业学院",
+   "建筑工程技术",
+   332
+  ],
+  [
+   "泰山科技学院",
+   "建筑工程技术",
+   332
+  ],
+  [
+   "莱芜职业技术学院",
+   "建筑工程技术",
+   320
+  ],
+  [
+   "潍坊职业学院",
+   "园林工程技术",
+   312
+  ],
+  [
+   "山东交通职业学院",
+   "道路工程造价",
+   285
+  ],
+  [
+   "新疆兵团兴新职业技术学院",
+   "建筑工程技术",
+   285
+  ],
+  [
+   "山东交通职业学院",
+   "道路与桥梁工程技术",
+   265
+  ],
+  [
+   "菏泽职业学院",
+   "工程造价",
+   236
+  ],
+  [
+   "菏泽职业学院",
+   "建筑装饰工程技术",
+   222
+  ],
+  [
+   "菏泽职业学院",
+   "建筑工程技术",
+   198
+  ]
+ ],
+ "护理": [
+  [
+   "聊城职业技术学院",
+   "护理",
+   365
+  ],
+  [
+   "潍坊护理职业学院",
+   "护理",
+   365
+  ],
+  [
+   "莱芜职业技术学院",
+   "护理",
+   360
+  ],
+  [
+   "潍坊护理职业学院",
+   "助产",
+   358
+  ],
+  [
+   "泰山护理职业学院",
+   "护理",
+   358
+  ],
+  [
+   "济南护理职业学院",
+   "智慧健康养老服务与管理",
+   358
+  ],
+  [
+   "枣庄科技职业学院",
+   "护理",
+   355
+  ],
+  [
+   "菏泽家政职业学院",
+   "护理",
+   355
+  ],
+  [
+   "山东药品食品职业学院",
+   "护理",
+   355
+  ],
+  [
+   "潍坊工程职业学院",
+   "护理",
+   352
+  ],
+  [
+   "泰山护理职业学院",
+   "助产",
+   352
+  ],
+  [
+   "山东胜利职业学院",
+   "护理",
+   350
+  ],
+  [
+   "青岛滨海学院",
+   "护理",
+   350
+  ],
+  [
+   "菏泽家政职业学院",
+   "助产",
+   350
+  ],
+  [
+   "山东现代学院",
+   "护理",
+   348
+  ],
+  [
+   "山东英才学院",
+   "护理",
+   348
+  ],
+  [
+   "青岛求实职业技术学院",
+   "护理",
+   345
+  ],
+  [
+   "青岛黄海学院",
+   "护理",
+   345
+  ],
+  [
+   "山东力明科技职业学院",
+   "护理",
+   345
+  ],
+  [
+   "济南护理职业学院",
+   "护理",
+   345
+  ],
+  [
+   "青岛恒星科技学院",
+   "护理",
+   340
+  ],
+  [
+   "德州科技职业学院",
+   "护理",
+   340
+  ],
+  [
+   "山东圣翰财贸职业学院",
+   "护理",
+   340
+  ],
+  [
+   "济南护理职业学院",
+   "助产",
+   340
+  ],
+  [
+   "聊城科技职业学院",
+   "护理",
+   338
+  ],
+  [
+   "曲阜远东职业技术学院",
+   "护理",
+   338
+  ],
+  [
+   "菏泽医学专科学校",
+   "智慧健康养老服务与管理",
+   338
+  ],
+  [
+   "山东医学高等专科学校",
+   "护理",
+   338
+  ]
+ ],
+ "数字媒体": [
+  [
+   "淄博职业学院",
+   "数字媒体技术",
+   463
+  ],
+  [
+   "淄博职业学院",
+   "动漫制作技术",
+   454
+  ],
+  [
+   "潍坊职业学院",
+   "动漫制作技术",
+   382
+  ],
+  [
+   "烟台职业学院",
+   "动漫制作技术",
+   378
+  ],
+  [
+   "山东传媒职业学院",
+   "广播影视节目制作",
+   365
+  ],
+  [
+   "山东传媒职业学院",
+   "数字媒体技术",
+   360
+  ],
+  [
+   "山东传媒职业学院",
+   "影视动画",
+   358
+  ],
+  [
+   "山东传媒职业学院",
+   "新闻采编与制作",
+   355
+  ],
+  [
+   "山东传媒职业学院",
+   "网络新闻与传播",
+   348
+  ],
+  [
+   "山东艺术设计职业学院",
+   "数字媒体艺术设计",
+   338
+  ],
+  [
+   "山东信息职业技术学院",
+   "数字媒体技术",
+   335
+  ],
+  [
+   "菏泽牡丹数字科技职业学院",
+   "数字媒体技术",
+   335
+  ],
+  [
+   "山东文化产业职业学院",
+   "文化创意与策划",
+   332
+  ],
+  [
+   "山东文化艺术职业学院",
+   "文化创意与策划",
+   328
+  ],
+  [
+   "山东轻工职业学院",
+   "数字媒体技术",
+   320
+  ],
+  [
+   "山东轻工职业学院",
+   "动漫制作技术",
+   314
+  ],
+  [
+   "威海职业学院",
+   "数字媒体技术",
+   309
+  ],
+  [
+   "山东药品食品职业学院",
+   "数字媒体技术",
+   299
+  ],
+  [
+   "山东电子职业技术学院",
+   "数字媒体技术",
+   298
+  ],
+  [
+   "山东服装职业学院",
+   "数字媒体艺术设计",
+   280
+  ],
+  [
+   "菏泽职业学院",
+   "计算机应用技术(数字媒体)",
+   272
+  ],
+  [
+   "菏泽职业学院",
+   "动漫制作技术",
+   263
+  ]
+ ],
+ "旅游管理": [
+  [
+   "青岛职业技术学院",
+   "旅游管理",
+   408
+  ],
+  [
+   "淄博职业学院",
+   "旅游管理",
+   395
+  ],
+  [
+   "烟台职业学院",
+   "旅游管理",
+   365
+  ],
+  [
+   "山东旅游职业学院",
+   "旅游管理",
+   365
+  ],
+  [
+   "山东旅游职业学院",
+   "导游",
+   358
+  ],
+  [
+   "青岛酒店管理职业技术学院",
+   "旅游管理",
+   355
+  ],
+  [
+   "济南职业学院",
+   "旅游管理",
+   355
+  ],
+  [
+   "青岛航空科技职业学院",
+   "空中乘务",
+   345
+  ],
+  [
+   "潍坊职业学院",
+   "旅游管理",
+   342
+  ],
+  [
+   "山东旅游职业学院",
+   "空中乘务",
+   340
+  ],
+  [
+   "青岛酒店管理职业技术学院",
+   "空中乘务",
+   340
+  ],
+  [
+   "烟台文化旅游职业学院",
+   "旅游管理",
+   340
+  ],
+  [
+   "烟台南山学院",
+   "航空服务",
+   340
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "旅游管理",
+   338
+  ],
+  [
+   "临沂职业学院",
+   "旅游管理",
+   335
+  ],
+  [
+   "烟台文化旅游职业学院",
+   "空中乘务",
+   332
+  ],
+  [
+   "山东城市服务职业学院",
+   "旅游管理",
+   332
+  ],
+  [
+   "泰山职业技术学院",
+   "旅游管理",
+   330
+  ],
+  [
+   "山东服装职业学院",
+   "旅游管理",
+   275
+  ],
+  [
+   "日照职业技术学院",
+   "空中乘务",
+   257
+  ],
+  [
+   "菏泽职业学院",
+   "旅游管理",
+   241
+  ]
+ ],
+ "服装": [
+  [
+   "山东科技职业学院",
+   "服装设计与工艺",
+   338
+  ],
+  [
+   "烟台南山学院",
+   "服装设计与工艺",
+   338
+  ],
+  [
+   "山东科技职业学院",
+   "现代纺织技术",
+   330
+  ],
+  [
+   "山东服装职业学院",
+   "服装设计与工艺",
+   300
+  ],
+  [
+   "山东轻工职业学院",
+   "服装设计与工艺",
+   287
+  ],
+  [
+   "山东服装职业学院",
+   "现代纺织技术",
+   287
+  ]
+ ],
+ "机械制造": [
+  [
+   "淄博职业学院",
+   "机械制造及自动化",
+   452
+  ],
+  [
+   "潍坊职业学院",
+   "机械设计与制造",
+   424
+  ],
+  [
+   "潍坊职业学院",
+   "数控技术(现场工程师)",
+   421
+  ],
+  [
+   "烟台职业学院",
+   "数控技术",
+   421
+  ],
+  [
+   "山东职业学院",
+   "机械制造及自动化",
+   406
+  ],
+  [
+   "山东劳动职业技术学院",
+   "数控技术",
+   375
+  ],
+  [
+   "山东科技职业学院",
+   "数控技术",
+   365
+  ],
+  [
+   "枣庄职业学院",
+   "机械制造及自动化",
+   365
+  ],
+  [
+   "威海职业学院",
+   "机械制造及自动化",
+   361
+  ],
+  [
+   "枣庄职业学院",
+   "数控技术",
+   355
+  ],
+  [
+   "临沂职业学院",
+   "数控技术",
+   350
+  ],
+  [
+   "烟台工程职业技术学院",
+   "数控技术",
+   348
+  ],
+  [
+   "山东工业职业学院",
+   "数控技术",
+   348
+  ],
+  [
+   "青岛工程职业学院",
+   "数控技术",
+   348
+  ],
+  [
+   "德州职业技术学院",
+   "数控技术",
+   345
+  ]
+ ],
+ "机电技术": [
+  [
+   "淄博职业学院",
+   "电气自动化技术",
+   461
+  ],
+  [
+   "青岛职业技术学院",
+   "电气自动化技术",
+   459
+  ],
+  [
+   "淄博职业学院",
+   "机电一体化技术",
+   455
+  ],
+  [
+   "青岛职业技术学院",
+   "机电一体化技术",
+   451
+  ],
+  [
+   "潍坊职业学院",
+   "电气自动化技术(现场工程师)",
+   444
+  ],
+  [
+   "淄博职业学院",
+   "工业机器人技术",
+   444
+  ],
+  [
+   "青岛职业技术学院",
+   "工业机器人技术",
+   441
+  ],
+  [
+   "烟台职业学院",
+   "机电一体化技术",
+   438
+  ],
+  [
+   "潍坊职业学院",
+   "机电一体化技术",
+   426
+  ],
+  [
+   "山东职业学院",
+   "机电一体化技术",
+   405
+  ],
+  [
+   "山东交通职业学院",
+   "机电一体化技术",
+   404
+  ],
+  [
+   "山东劳动职业技术学院",
+   "机电一体化技术",
+   385
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "机电一体化技术",
+   385
+  ],
+  [
+   "济南职业学院",
+   "机电一体化技术",
+   378
+  ],
+  [
+   "山东科技职业学院",
+   "机电一体化技术",
+   375
+  ],
+  [
+   "山东劳动职业技术学院",
+   "工业机器人技术",
+   370
+  ],
+  [
+   "山东商业职业技术学院",
+   "机电一体化技术",
+   365
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "港口机械与智能控制",
+   365
+  ],
+  [
+   "威海职业学院",
+   "工业机器人技术",
+   363
+  ],
+  [
+   "临沂职业学院",
+   "机电一体化技术",
+   358
+  ],
+  [
+   "山东理工职业学院",
+   "机电一体化技术",
+   358
+  ],
+  [
+   "枣庄职业学院",
+   "机电一体化技术",
+   358
+  ],
+  [
+   "烟台工程职业技术学院",
+   "机电一体化技术",
+   355
+  ],
+  [
+   "泰山职业技术学院",
+   "机电一体化技术",
+   355
+  ],
+  [
+   "山东水利职业学院",
+   "机电一体化技术",
+   355
+  ],
+  [
+   "济南工程职业技术学院",
+   "机电一体化技术",
+   355
+  ],
+  [
+   "山东工业职业学院",
+   "机电一体化技术",
+   355
+  ],
+  [
+   "潍坊工程职业学院",
+   "机电一体化技术",
+   355
+  ],
+  [
+   "青岛工程职业学院",
+   "机电一体化技术",
+   355
+  ],
+  [
+   "山东工程职业技术大学",
+   "机电一体化技术",
+   355
+  ],
+  [
+   "德州职业技术学院",
+   "机电一体化技术",
+   352
+  ],
+  [
+   "烟台汽车工程职业学院",
+   "机电一体化技术",
+   350
+  ],
+  [
+   "聊城职业技术学院",
+   "机电一体化技术",
+   350
+  ],
+  [
+   "威海海洋职业学院",
+   "机电一体化技术",
+   350
+  ],
+  [
+   "枣庄科技职业学院",
+   "机电一体化技术",
+   350
+  ],
+  [
+   "东营科技职业学院",
+   "机电一体化技术",
+   348
+  ],
+  [
+   "山东胜利职业学院",
+   "机电一体化技术",
+   348
+  ],
+  [
+   "潍坊工商职业学院",
+   "机电一体化技术",
+   348
+  ],
+  [
+   "山东化工职业学院",
+   "机电一体化技术",
+   348
+  ],
+  [
+   "青岛航空科技职业学院",
+   "飞机机电设备维修",
+   348
+  ],
+  [
+   "青岛黄海学院",
+   "机电一体化技术",
+   348
+  ],
+  [
+   "青岛滨海学院",
+   "机电一体化技术",
+   348
+  ],
+  [
+   "烟台南山学院",
+   "机电一体化技术",
+   348
+  ],
+  [
+   "山东华宇工学院",
+   "机电一体化技术",
+   348
+  ],
+  [
+   "山东商务职业学院",
+   "机电一体化技术",
+   345
+  ],
+  [
+   "潍坊环境工程职业学院",
+   "机电一体化技术",
+   345
+  ],
+  [
+   "滨州科技职业学院",
+   "机电一体化技术",
+   345
+  ],
+  [
+   "山东铝业职业学院",
+   "机电一体化技术",
+   345
+  ],
+  [
+   "德州科技职业学院",
+   "机电一体化技术",
+   345
+  ],
+  [
+   "烟台科技学院",
+   "机电一体化技术",
+   345
+  ],
+  [
+   "山东英才学院",
+   "机电一体化技术",
+   345
+  ],
+  [
+   "日照航海工程职业学院",
+   "机电一体化技术",
+   342
+  ],
+  [
+   "青岛求实职业技术学院",
+   "机电一体化技术",
+   342
+  ],
+  [
+   "聊城科技职业学院",
+   "机电一体化技术",
+   342
+  ],
+  [
+   "临沂科技职业学院",
+   "机电一体化技术",
+   342
+  ],
+  [
+   "烟台城市科技职业学院",
+   "机电一体化技术",
+   342
+  ],
+  [
+   "山东凯文科技职业学院",
+   "机电一体化技术",
+   342
+  ],
+  [
+   "泰山科技学院",
+   "机电一体化技术",
+   342
+  ],
+  [
+   "山东药品食品职业学院",
+   "医疗器械维护与管理",
+   342
+  ],
+  [
+   "山东轻工职业学院",
+   "智能制造装备技术",
+   341
+  ],
+  [
+   "德州工程职业学院",
+   "机电一体化技术",
+   340
+  ],
+  [
+   "曲阜远东职业技术学院",
+   "机电一体化技术",
+   340
+  ],
+  [
+   "烟台黄金职业学院",
+   "机电一体化技术",
+   340
+  ],
+  [
+   "威海职业学院",
+   "机电一体化技术",
+   340
+  ],
+  [
+   "莱芜职业技术学院",
+   "机电一体化技术",
+   335
+  ],
+  [
+   "山东轻工职业学院",
+   "机电一体化技术",
+   326
+  ],
+  [
+   "山东轻工职业学院",
+   "工业机器人技术",
+   318
+  ],
+  [
+   "山东服装职业学院",
+   "数字化设计与制造技术",
+   313
+  ],
+  [
+   "菏泽职业学院",
+   "机电一体化技术",
+   309
+  ],
+  [
+   "新疆兵团兴新职业技术学院",
+   "机电一体化技术",
+   295
+  ],
+  [
+   "铁门关职业技术学院",
+   "机电一体化技术",
+   285
+  ],
+  [
+   "塔里木职业技术学院",
+   "机电一体化技术",
+   282
+  ],
+  [
+   "济南护理职业学院",
+   "智能医疗装备技术",
+   259
+  ],
+  [
+   "山东医学高等专科学校",
+   "医疗器械维护与管理",
+   254
+  ]
+ ],
+ "烹饪": [
+  [
+   "青岛酒店管理职业技术学院",
+   "烹饪工艺与营养",
+   358
+  ],
+  [
+   "山东旅游职业学院",
+   "烹饪工艺与营养",
+   345
+  ],
+  [
+   "青岛酒店管理职业技术学院",
+   "西式烹饪工艺",
+   345
+  ],
+  [
+   "山东城市服务职业学院",
+   "烹饪工艺与营养",
+   345
+  ],
+  [
+   "烟台文化旅游职业学院",
+   "烹饪工艺与营养",
+   338
+  ]
+ ],
+ "物流管理": [
+  [
+   "青岛职业技术学院",
+   "现代物流管理",
+   421
+  ],
+  [
+   "淄博职业学院",
+   "现代物流管理",
+   411
+  ],
+  [
+   "烟台职业学院",
+   "物流管理",
+   376
+  ],
+  [
+   "山东交通职业学院",
+   "物流管理",
+   358
+  ],
+  [
+   "潍坊职业学院",
+   "现代物流管理",
+   345
+  ],
+  [
+   "山东商业职业技术学院",
+   "冷链物流技术与管理",
+   340
+  ],
+  [
+   "临沂职业学院",
+   "现代物流管理",
+   338
+  ],
+  [
+   "山东经贸职业学院",
+   "物流管理",
+   335
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "现代物流管理",
+   335
+  ],
+  [
+   "山东药品食品职业学院",
+   "现代物流管理",
+   332
+  ],
+  [
+   "山东轻工职业学院",
+   "现代物流管理",
+   298
+  ],
+  [
+   "菏泽职业学院",
+   "现代物流管理",
+   202
+  ]
+ ],
+ "现代农艺": [
+  [
+   "潍坊职业学院",
+   "现代农业技术",
+   376
+  ],
+  [
+   "临沂科技职业学院",
+   "现代农业技术",
+   335
+  ],
+  [
+   "潍坊职业学院",
+   "园艺技术",
+   304
+  ],
+  [
+   "塔里木职业技术学院",
+   "现代农业技术",
+   275
+  ]
+ ],
+ "电子商务": [
+  [
+   "淄博职业学院",
+   "电子商务",
+   429
+  ],
+  [
+   "青岛职业技术学院",
+   "电子商务",
+   416
+  ],
+  [
+   "烟台职业学院",
+   "电子商务",
+   385
+  ],
+  [
+   "山东商业职业技术学院",
+   "电子商务",
+   378
+  ],
+  [
+   "济南职业学院",
+   "电子商务",
+   358
+  ],
+  [
+   "潍坊职业学院",
+   "电子商务",
+   357
+  ],
+  [
+   "山东科技职业学院",
+   "电子商务",
+   350
+  ],
+  [
+   "青岛酒店管理职业技术学院",
+   "电子商务",
+   348
+  ],
+  [
+   "山东外贸职业学院",
+   "电子商务",
+   348
+  ],
+  [
+   "山东经贸职业学院",
+   "电子商务",
+   345
+  ],
+  [
+   "山东劳动职业技术学院",
+   "电子商务",
+   345
+  ],
+  [
+   "临沂职业学院",
+   "电子商务",
+   345
+  ],
+  [
+   "山东理工职业学院",
+   "电子商务",
+   345
+  ],
+  [
+   "济南工程职业技术学院",
+   "电子商务",
+   342
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "电子商务",
+   342
+  ],
+  [
+   "山东传媒职业学院",
+   "电子商务",
+   340
+  ],
+  [
+   "山东商务职业学院",
+   "电子商务",
+   340
+  ],
+  [
+   "潍坊工程职业学院",
+   "电子商务",
+   340
+  ],
+  [
+   "聊城职业技术学院",
+   "电子商务",
+   338
+  ],
+  [
+   "山东水利职业学院",
+   "电子商务",
+   338
+  ],
+  [
+   "潍坊工商职业学院",
+   "电子商务",
+   338
+  ],
+  [
+   "青岛滨海学院",
+   "电子商务",
+   338
+  ],
+  [
+   "临沂科技职业学院",
+   "电子商务",
+   338
+  ],
+  [
+   "菏泽家政职业学院",
+   "电子商务",
+   338
+  ],
+  [
+   "山东工程职业技术大学",
+   "电子商务",
+   338
+  ],
+  [
+   "山东旅游职业学院",
+   "电子商务",
+   335
+  ],
+  [
+   "泰山职业技术学院",
+   "电子商务",
+   335
+  ],
+  [
+   "威海海洋职业学院",
+   "电子商务",
+   335
+  ],
+  [
+   "山东工业职业学院",
+   "电子商务",
+   335
+  ],
+  [
+   "枣庄科技职业学院",
+   "电子商务",
+   335
+  ],
+  [
+   "山东城市服务职业学院",
+   "电子商务",
+   335
+  ],
+  [
+   "青岛黄海学院",
+   "电子商务",
+   335
+  ],
+  [
+   "烟台南山学院",
+   "电子商务",
+   335
+  ],
+  [
+   "烟台科技学院",
+   "电子商务",
+   335
+  ],
+  [
+   "山东华宇工学院",
+   "电子商务",
+   335
+  ],
+  [
+   "山东圣翰财贸职业学院",
+   "电子商务",
+   335
+  ],
+  [
+   "山东英才学院",
+   "电子商务",
+   335
+  ],
+  [
+   "烟台工程职业技术学院",
+   "电子商务",
+   332
+  ],
+  [
+   "德州职业技术学院",
+   "电子商务",
+   332
+  ],
+  [
+   "东营科技职业学院",
+   "电子商务",
+   332
+  ],
+  [
+   "滨州科技职业学院",
+   "电子商务",
+   332
+  ],
+  [
+   "日照航海工程职业学院",
+   "电子商务",
+   332
+  ],
+  [
+   "青岛求实职业技术学院",
+   "电子商务",
+   332
+  ],
+  [
+   "青岛恒星科技学院",
+   "电子商务",
+   332
+  ],
+  [
+   "德州科技职业学院",
+   "电子商务",
+   332
+  ],
+  [
+   "烟台黄金职业学院",
+   "电子商务",
+   332
+  ],
+  [
+   "山东现代学院",
+   "电子商务",
+   332
+  ],
+  [
+   "枣庄职业学院",
+   "电子商务",
+   332
+  ],
+  [
+   "潍坊环境工程职业学院",
+   "电子商务",
+   330
+  ],
+  [
+   "山东铝业职业学院",
+   "电子商务",
+   330
+  ],
+  [
+   "聊城科技职业学院",
+   "电子商务",
+   330
+  ],
+  [
+   "曲阜远东职业技术学院",
+   "电子商务",
+   330
+  ],
+  [
+   "烟台城市科技职业学院",
+   "电子商务",
+   330
+  ],
+  [
+   "山东凯文科技职业学院",
+   "电子商务",
+   330
+  ],
+  [
+   "泰山科技学院",
+   "电子商务",
+   330
+  ],
+  [
+   "烟台文化旅游职业学院",
+   "电子商务",
+   328
+  ],
+  [
+   "潍坊食品科技职业学院",
+   "电子商务",
+   328
+  ],
+  [
+   "德州工程职业学院",
+   "电子商务",
+   328
+  ],
+  [
+   "菏泽牡丹数字科技职业学院",
+   "电子商务",
+   328
+  ],
+  [
+   "山东文化产业职业学院",
+   "电子商务",
+   328
+  ],
+  [
+   "山东畜牧兽医职业学院",
+   "电子商务",
+   325
+  ],
+  [
+   "山东信息职业技术学院",
+   "电子商务",
+   318
+  ],
+  [
+   "莱芜职业技术学院",
+   "电子商务",
+   315
+  ],
+  [
+   "山东轻工职业学院",
+   "电子商务",
+   305
+  ],
+  [
+   "长沙民政职业技术学院",
+   "电子商务",
+   305
+  ],
+  [
+   "威海职业学院",
+   "电子商务",
+   298
+  ],
+  [
+   "山东服装职业学院",
+   "电子商务",
+   298
+  ],
+  [
+   "菏泽职业学院",
+   "电子商务",
+   285
+  ],
+  [
+   "新疆兵团兴新职业技术学院",
+   "电子商务",
+   278
+  ],
+  [
+   "铁门关职业技术学院",
+   "电子商务",
+   272
+  ],
+  [
+   "山东药品食品职业学院",
+   "电子商务",
+   269
+  ],
+  [
+   "塔里木职业技术学院",
+   "电子商务",
+   268
+  ],
+  [
+   "山东电子职业技术学院",
+   "电子商务",
+   258
+  ]
+ ],
+ "电子技术": [
+  [
+   "淄博职业学院",
+   "电子信息工程技术",
+   439
+  ],
+  [
+   "淄博职业学院",
+   "人工智能技术应用",
+   438
+  ],
+  [
+   "青岛职业技术学院",
+   "物联网应用技术",
+   433
+  ],
+  [
+   "青岛职业技术学院",
+   "人工智能技术应用",
+   428
+  ],
+  [
+   "烟台职业学院",
+   "电子信息工程技术",
+   418
+  ],
+  [
+   "潍坊职业学院",
+   "人工智能技术应用",
+   409
+  ],
+  [
+   "潍坊职业学院",
+   "物联网应用技术",
+   409
+  ],
+  [
+   "潍坊职业学院",
+   "虚拟现实技术应用",
+   383
+  ],
+  [
+   "济南职业学院",
+   "电子信息工程技术",
+   365
+  ],
+  [
+   "山东商业职业技术学院",
+   "人工智能技术应用",
+   362
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "电子信息工程技术",
+   350
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "物联网应用技术",
+   348
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "人工智能技术应用",
+   345
+  ],
+  [
+   "山东信息职业技术学院",
+   "电子信息工程技术",
+   340
+  ],
+  [
+   "山东信息职业技术学院",
+   "物联网应用技术",
+   330
+  ],
+  [
+   "山东信息职业技术学院",
+   "人工智能技术应用",
+   328
+  ],
+  [
+   "山东信息职业技术学院",
+   "通信技术",
+   325
+  ],
+  [
+   "山东轻工职业学院",
+   "物联网应用技术",
+   295
+  ],
+  [
+   "山东轻工职业学院",
+   "人工智能技术应用",
+   266
+  ]
+ ],
+ "电气技术": [
+  [
+   "淄博职业学院",
+   "电力系统自动化技术",
+   456
+  ],
+  [
+   "烟台职业学院",
+   "电气自动化技术",
+   432
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "电气自动化技术",
+   375
+  ],
+  [
+   "山东劳动职业技术学院",
+   "电气自动化技术",
+   365
+  ],
+  [
+   "山东科技职业学院",
+   "电气自动化技术",
+   360
+  ],
+  [
+   "枣庄职业学院",
+   "电气自动化技术",
+   352
+  ],
+  [
+   "烟台工程职业技术学院",
+   "电气自动化技术",
+   350
+  ],
+  [
+   "山东工业职业学院",
+   "电气自动化技术",
+   350
+  ],
+  [
+   "青岛工程职业学院",
+   "电气自动化技术",
+   350
+  ],
+  [
+   "德州职业技术学院",
+   "电气自动化技术",
+   348
+  ],
+  [
+   "山东职业学院",
+   "电气自动化技术",
+   327
+  ],
+  [
+   "莱芜职业技术学院",
+   "电气自动化技术",
+   318
+  ],
+  [
+   "山东轻工职业学院",
+   "电气自动化技术",
+   312
+  ],
+  [
+   "菏泽职业学院",
+   "电气自动化技术",
+   234
+  ]
+ ],
+ "畜牧养殖": [
+  [
+   "山东畜牧兽医职业学院",
+   "畜牧兽医",
+   365
+  ],
+  [
+   "山东畜牧兽医职业学院",
+   "动物医学",
+   358
+  ],
+  [
+   "山东畜牧兽医职业学院",
+   "宠物医疗技术",
+   350
+  ],
+  [
+   "威海海洋职业学院",
+   "水产养殖技术",
+   340
+  ],
+  [
+   "山东畜牧兽医职业学院",
+   "动物营养与饲料",
+   330
+  ]
+ ],
+ "网络技术": [
+  [
+   "山东电子职业技术学院",
+   "现代通信技术",
+   266
+  ]
+ ],
+ "艺术设计": [
+  [
+   "潍坊职业学院",
+   "数字媒体艺术设计",
+   387
+  ],
+  [
+   "山东传媒职业学院",
+   "广告艺术设计",
+   350
+  ],
+  [
+   "山东文化艺术职业学院",
+   "艺术设计",
+   338
+  ],
+  [
+   "山东文化艺术职业学院",
+   "音乐表演",
+   335
+  ],
+  [
+   "山东文化产业职业学院",
+   "艺术设计",
+   335
+  ],
+  [
+   "山东艺术设计职业学院",
+   "艺术设计",
+   335
+  ],
+  [
+   "山东文化艺术职业学院",
+   "舞蹈表演",
+   332
+  ],
+  [
+   "山东艺术设计职业学院",
+   "环境艺术设计",
+   332
+  ],
+  [
+   "山东文化艺术职业学院",
+   "戏曲表演",
+   330
+  ],
+  [
+   "山东艺术设计职业学院",
+   "广告艺术设计",
+   330
+  ],
+  [
+   "山东服装职业学院",
+   "室内艺术设计",
+   276
+  ]
+ ],
+ "药学": [
+  [
+   "淄博职业学院",
+   "中药学",
+   441
+  ],
+  [
+   "淄博职业学院",
+   "药学",
+   432
+  ],
+  [
+   "青岛职业技术学院",
+   "生物制药技术",
+   428
+  ],
+  [
+   "潍坊职业学院",
+   "食品质量与安全",
+   396
+  ],
+  [
+   "潍坊职业学院",
+   "食品检验检测技术",
+   392
+  ],
+  [
+   "潍坊职业学院",
+   "药品生物技术",
+   382
+  ],
+  [
+   "潍坊职业学院",
+   "药品生产技术",
+   380
+  ],
+  [
+   "烟台职业学院",
+   "食品生物技术",
+   380
+  ],
+  [
+   "山东药品食品职业学院",
+   "中医养生保健",
+   374
+  ],
+  [
+   "潍坊职业学院",
+   "食品智能加工技术",
+   368
+  ],
+  [
+   "山东药品食品职业学院",
+   "中药学",
+   365
+  ],
+  [
+   "潍坊护理职业学院",
+   "药学",
+   360
+  ],
+  [
+   "山东药品食品职业学院",
+   "药学",
+   358
+  ],
+  [
+   "泰山护理职业学院",
+   "药学",
+   355
+  ],
+  [
+   "山东商务职业学院",
+   "食品质量与安全",
+   350
+  ],
+  [
+   "山东药品食品职业学院",
+   "药品生产技术",
+   350
+  ],
+  [
+   "威海海洋职业学院",
+   "食品检验检测技术",
+   348
+  ],
+  [
+   "山东药品食品职业学院",
+   "药品质量与安全",
+   348
+  ],
+  [
+   "威海海洋职业学院",
+   "食品质量与安全",
+   345
+  ],
+  [
+   "山东药品食品职业学院",
+   "药品经营与管理",
+   345
+  ],
+  [
+   "潍坊食品科技职业学院",
+   "食品智能加工技术",
+   342
+  ],
+  [
+   "山东化工职业学院",
+   "化学制药技术",
+   342
+  ],
+  [
+   "山东畜牧兽医职业学院",
+   "兽药制药技术",
+   340
+  ],
+  [
+   "潍坊食品科技职业学院",
+   "食品质量与安全",
+   340
+  ],
+  [
+   "山东药品食品职业学院",
+   "食品质量与安全",
+   340
+  ],
+  [
+   "潍坊食品科技职业学院",
+   "食品检验检测技术",
+   338
+  ],
+  [
+   "山东药品食品职业学院",
+   "食品检验检测技术",
+   338
+  ],
+  [
+   "山东畜牧兽医职业学院",
+   "食品检验检测技术",
+   335
+  ],
+  [
+   "莱芜职业技术学院",
+   "食品检验检测技术",
+   322
+  ],
+  [
+   "菏泽医学专科学校",
+   "药品经营与管理",
+   315
+  ],
+  [
+   "菏泽职业学院",
+   "药品生物技术",
+   305
+  ]
+ ],
+ "设备维修": [
+  [
+   "威海职业学院",
+   "智能焊接技术",
+   325
+  ]
+ ],
+ "财税": [
+  [
+   "淄博职业学院",
+   "大数据与会计",
+   463
+  ],
+  [
+   "青岛职业技术学院",
+   "大数据与会计",
+   459
+  ],
+  [
+   "淄博职业学院",
+   "大数据与财务管理",
+   458
+  ],
+  [
+   "潍坊职业学院",
+   "大数据与会计",
+   436
+  ],
+  [
+   "烟台职业学院",
+   "会计",
+   410
+  ],
+  [
+   "山东商业职业技术学院",
+   "大数据与会计",
+   385
+  ],
+  [
+   "潍坊职业学院",
+   "金融服务与管理",
+   378
+  ],
+  [
+   "山东经贸职业学院",
+   "大数据与会计",
+   365
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "会计",
+   365
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "大数据与会计",
+   362
+  ],
+  [
+   "青岛酒店管理职业技术学院",
+   "会计",
+   360
+  ],
+  [
+   "济南职业学院",
+   "会计",
+   360
+  ],
+  [
+   "山东经贸职业学院",
+   "会计信息管理",
+   358
+  ],
+  [
+   "临沂职业学院",
+   "会计",
+   355
+  ],
+  [
+   "山东理工职业学院",
+   "会计",
+   355
+  ],
+  [
+   "山东外贸职业学院",
+   "会计",
+   352
+  ],
+  [
+   "山东商业职业技术学院",
+   "金融科技应用",
+   350
+  ],
+  [
+   "山东商务职业学院",
+   "会计",
+   348
+  ],
+  [
+   "潍坊工商职业学院",
+   "大数据与会计",
+   345
+  ],
+  [
+   "德州职业技术学院",
+   "会计",
+   342
+  ],
+  [
+   "山东圣翰财贸职业学院",
+   "大数据与会计",
+   342
+  ],
+  [
+   "泰山职业技术学院",
+   "会计",
+   340
+  ],
+  [
+   "山东经贸职业学院",
+   "金融科技应用",
+   338
+  ],
+  [
+   "山东药品食品职业学院",
+   "会计",
+   335
+  ],
+  [
+   "莱芜职业技术学院",
+   "会计",
+   325
+  ],
+  [
+   "山东轻工职业学院",
+   "大数据与会计",
+   309
+  ],
+  [
+   "山东轻工职业学院",
+   "会计信息管理",
+   302
+  ],
+  [
+   "菏泽职业学院",
+   "会计信息管理",
+   274
+  ],
+  [
+   "菏泽职业学院",
+   "大数据与会计",
+   268
+  ]
+ ],
+ "车辆维修": [
+  [
+   "淄博职业学院",
+   "新能源汽车技术",
+   454
+  ],
+  [
+   "潍坊职业学院",
+   "新能源汽车技术(现场工程师)",
+   421
+  ],
+  [
+   "潍坊职业学院",
+   "汽车制造与试验技术(现场工程师)",
+   411
+  ],
+  [
+   "潍坊职业学院",
+   "新能源汽车技术",
+   408
+  ],
+  [
+   "烟台职业学院",
+   "汽车检测与维修技术",
+   395
+  ],
+  [
+   "潍坊职业学院",
+   "汽车制造与试验技术",
+   392
+  ],
+  [
+   "山东交通职业学院",
+   "汽车检测与维修技术",
+   389
+  ],
+  [
+   "潍坊职业学院",
+   "汽车检测与维修技术",
+   382
+  ],
+  [
+   "潍坊职业学院",
+   "智能网联汽车技术",
+   381
+  ],
+  [
+   "烟台汽车工程职业学院",
+   "汽车检测与维修技术",
+   365
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "汽车检测与维修技术",
+   360
+  ],
+  [
+   "烟台汽车工程职业学院",
+   "新能源汽车技术",
+   358
+  ],
+  [
+   "山东科技职业学院",
+   "汽车检测与维修技术",
+   355
+  ],
+  [
+   "山东劳动职业技术学院",
+   "汽车检测与维修技术",
+   355
+  ],
+  [
+   "烟台汽车工程职业学院",
+   "汽车制造与试验技术",
+   355
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "新能源汽车技术",
+   355
+  ],
+  [
+   "烟台汽车工程职业学院",
+   "智能网联汽车技术",
+   348
+  ],
+  [
+   "山东理工职业学院",
+   "新能源汽车技术",
+   348
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "汽车技术服务与营销",
+   348
+  ],
+  [
+   "烟台工程职业技术学院",
+   "汽车检测与维修技术",
+   345
+  ],
+  [
+   "烟台汽车工程职业学院",
+   "汽车智能技术",
+   345
+  ],
+  [
+   "青岛工程职业学院",
+   "新能源汽车技术",
+   345
+  ],
+  [
+   "山东工程职业技术大学",
+   "汽车检测与维修技术",
+   345
+  ],
+  [
+   "烟台汽车工程职业学院",
+   "汽车技术服务与营销",
+   340
+  ],
+  [
+   "滨州科技职业学院",
+   "汽车检测与维修技术",
+   340
+  ],
+  [
+   "德州职业技术学院",
+   "汽车检测与维修技术",
+   338
+  ],
+  [
+   "泰山职业技术学院",
+   "汽车检测与维修技术",
+   338
+  ],
+  [
+   "枣庄职业学院",
+   "新能源汽车技术",
+   335
+  ],
+  [
+   "莱芜职业技术学院",
+   "汽车检测与维修技术",
+   310
+  ],
+  [
+   "菏泽职业学院",
+   "汽车检测与维修技术",
+   264
+  ],
+  [
+   "枣庄职业学院",
+   "汽车制造与试验技术",
+   245
+  ]
+ ],
+ "软件与应用技术": [
+  [
+   "淄博职业学院",
+   "计算机应用技术",
+   451
+  ],
+  [
+   "淄博职业学院",
+   "软件技术",
+   446
+  ],
+  [
+   "青岛职业技术学院",
+   "软件技术",
+   434
+  ],
+  [
+   "青岛职业技术学院",
+   "云计算技术应用",
+   429
+  ],
+  [
+   "潍坊职业学院",
+   "计算机应用技术",
+   427
+  ],
+  [
+   "烟台职业学院",
+   "计算机应用技术",
+   425
+  ],
+  [
+   "烟台职业学院",
+   "软件技术",
+   415
+  ],
+  [
+   "潍坊职业学院",
+   "大数据技术",
+   409
+  ],
+  [
+   "山东商业职业技术学院",
+   "计算机应用技术",
+   372
+  ],
+  [
+   "济南职业学院",
+   "计算机应用技术",
+   372
+  ],
+  [
+   "山东商业职业技术学院",
+   "软件技术",
+   368
+  ],
+  [
+   "济南职业学院",
+   "软件技术",
+   368
+  ],
+  [
+   "山东商业职业技术学院",
+   "云计算技术应用",
+   358
+  ],
+  [
+   "山东科技职业学院",
+   "计算机应用技术",
+   358
+  ],
+  [
+   "山东劳动职业技术学院",
+   "计算机应用技术",
+   358
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "计算机应用技术",
+   358
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "软件技术",
+   355
+  ],
+  [
+   "山东信息职业技术学院",
+   "软件技术",
+   352
+  ],
+  [
+   "山东理工职业学院",
+   "计算机应用技术",
+   352
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "大数据技术",
+   352
+  ],
+  [
+   "山东经贸职业学院",
+   "计算机应用技术",
+   350
+  ],
+  [
+   "潍坊工程职业学院",
+   "计算机应用技术",
+   350
+  ],
+  [
+   "枣庄职业学院",
+   "计算机应用技术",
+   350
+  ],
+  [
+   "山东信息职业技术学院",
+   "计算机应用技术",
+   348
+  ],
+  [
+   "临沂职业学院",
+   "计算机应用技术",
+   348
+  ],
+  [
+   "泰山职业技术学院",
+   "计算机应用技术",
+   348
+  ],
+  [
+   "济南工程职业技术学院",
+   "计算机应用技术",
+   348
+  ],
+  [
+   "枣庄职业学院",
+   "软件技术",
+   348
+  ],
+  [
+   "聊城职业技术学院",
+   "计算机应用技术",
+   345
+  ],
+  [
+   "山东水利职业学院",
+   "计算机应用技术",
+   345
+  ],
+  [
+   "山东信息职业技术学院",
+   "大数据技术",
+   342
+  ],
+  [
+   "山东商务职业学院",
+   "计算机应用技术",
+   342
+  ],
+  [
+   "山东工业职业学院",
+   "计算机应用技术",
+   342
+  ],
+  [
+   "山东外贸职业学院",
+   "软件技术",
+   342
+  ],
+  [
+   "青岛工程职业学院",
+   "计算机应用技术",
+   342
+  ],
+  [
+   "青岛黄海学院",
+   "计算机应用技术",
+   342
+  ],
+  [
+   "青岛滨海学院",
+   "计算机应用技术",
+   342
+  ],
+  [
+   "烟台南山学院",
+   "计算机应用技术",
+   342
+  ],
+  [
+   "烟台科技学院",
+   "计算机应用技术",
+   342
+  ],
+  [
+   "山东华宇工学院",
+   "计算机应用技术",
+   342
+  ],
+  [
+   "山东工程职业技术大学",
+   "计算机应用技术",
+   342
+  ],
+  [
+   "山东英才学院",
+   "计算机应用技术",
+   342
+  ],
+  [
+   "烟台工程职业技术学院",
+   "计算机应用技术",
+   340
+  ],
+  [
+   "德州职业技术学院",
+   "计算机应用技术",
+   340
+  ],
+  [
+   "枣庄科技职业学院",
+   "计算机应用技术",
+   340
+  ],
+  [
+   "潍坊工商职业学院",
+   "计算机应用技术",
+   340
+  ],
+  [
+   "临沂科技职业学院",
+   "计算机应用技术",
+   340
+  ],
+  [
+   "东营科技职业学院",
+   "计算机应用技术",
+   338
+  ],
+  [
+   "滨州科技职业学院",
+   "计算机应用技术",
+   338
+  ],
+  [
+   "山东铝业职业学院",
+   "计算机应用技术",
+   338
+  ],
+  [
+   "山东城市服务职业学院",
+   "计算机应用技术",
+   338
+  ],
+  [
+   "青岛求实职业技术学院",
+   "计算机应用技术",
+   338
+  ],
+  [
+   "青岛恒星科技学院",
+   "计算机应用技术",
+   338
+  ],
+  [
+   "德州科技职业学院",
+   "计算机应用技术",
+   338
+  ],
+  [
+   "山东圣翰财贸职业学院",
+   "计算机应用技术",
+   338
+  ],
+  [
+   "山东现代学院",
+   "计算机应用技术",
+   338
+  ],
+  [
+   "泰山科技学院",
+   "大数据技术",
+   338
+  ],
+  [
+   "山东胜利职业学院",
+   "计算机应用技术",
+   335
+  ],
+  [
+   "聊城科技职业学院",
+   "计算机应用技术",
+   335
+  ],
+  [
+   "曲阜远东职业技术学院",
+   "计算机应用技术",
+   335
+  ],
+  [
+   "烟台黄金职业学院",
+   "计算机应用技术",
+   335
+  ],
+  [
+   "烟台城市科技职业学院",
+   "计算机应用技术",
+   335
+  ],
+  [
+   "山东力明科技职业学院",
+   "计算机应用技术",
+   335
+  ],
+  [
+   "山东凯文科技职业学院",
+   "计算机应用技术",
+   335
+  ],
+  [
+   "泰山科技学院",
+   "计算机应用技术",
+   335
+  ],
+  [
+   "德州工程职业学院",
+   "计算机应用技术",
+   332
+  ],
+  [
+   "菏泽牡丹数字科技职业学院",
+   "计算机应用技术",
+   332
+  ],
+  [
+   "菏泽牡丹数字科技职业学院",
+   "大数据技术",
+   330
+  ],
+  [
+   "山东文化产业职业学院",
+   "计算机应用技术",
+   330
+  ],
+  [
+   "莱芜职业技术学院",
+   "计算机应用技术",
+   328
+  ],
+  [
+   "山东轻工职业学院",
+   "计算机应用技术",
+   305
+  ],
+  [
+   "山东轻工职业学院",
+   "软件技术",
+   302
+  ],
+  [
+   "山东轻工职业学院",
+   "大数据技术",
+   298
+  ],
+  [
+   "山东服装职业学院",
+   "计算机网络技术",
+   286
+  ],
+  [
+   "铁门关职业技术学院",
+   "计算机应用技术",
+   278
+  ],
+  [
+   "山东电子职业技术学院",
+   "移动应用开发",
+   263
+  ],
+  [
+   "菏泽职业学院",
+   "计算机应用技术",
+   241
+  ]
+ ],
+ "运输": [
+  [
+   "青岛远洋船员职业学院",
+   "航海技术",
+   358
+  ],
+  [
+   "青岛远洋船员职业学院",
+   "轮机工程技术",
+   355
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "航海技术",
+   355
+  ],
+  [
+   "青岛远洋船员职业学院",
+   "船舶工程技术",
+   350
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "轮机工程技术",
+   350
+  ],
+  [
+   "日照航海工程职业学院",
+   "航海技术",
+   345
+  ],
+  [
+   "青岛远洋船员职业学院",
+   "港口与航运管理",
+   345
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "船舶工程技术",
+   345
+  ],
+  [
+   "山东交通职业学院",
+   "航海技术",
+   345
+  ],
+  [
+   "威海海洋职业学院",
+   "航海技术",
+   340
+  ],
+  [
+   "日照航海工程职业学院",
+   "轮机工程技术",
+   340
+  ],
+  [
+   "青岛航空科技职业学院",
+   "民航运输服务",
+   340
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "港口与航运管理",
+   340
+  ],
+  [
+   "威海海洋职业学院",
+   "轮机工程技术",
+   338
+  ],
+  [
+   "日照航海工程职业学院",
+   "船舶工程技术",
+   338
+  ],
+  [
+   "青岛航空科技职业学院",
+   "民航安全技术管理",
+   338
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "集装箱运输管理",
+   330
+  ],
+  [
+   "菏泽职业学院",
+   "城市轨道交通运营管理",
+   264
+  ]
+ ],
+ "酒店管理": [
+  [
+   "青岛职业技术学院",
+   "酒店管理与数字化运营",
+   389
+  ],
+  [
+   "淄博职业学院",
+   "酒店管理与数字化运营",
+   387
+  ],
+  [
+   "青岛酒店管理职业技术学院",
+   "酒店管理与数字化运营",
+   365
+  ],
+  [
+   "山东旅游职业学院",
+   "酒店管理与数字化运营",
+   355
+  ],
+  [
+   "烟台文化旅游职业学院",
+   "酒店管理与数字化运营",
+   345
+  ],
+  [
+   "山东城市服务职业学院",
+   "酒店管理与数字化运营",
+   340
+  ],
+  [
+   "青岛港湾职业技术学院",
+   "酒店管理与数字化运营",
+   332
+  ],
+  [
+   "潍坊职业学院",
+   "酒店管理与数字化运营",
+   329
+  ],
+  [
+   "日照职业技术学院",
+   "空中乘务",
+   295
+  ],
+  [
+   "山东服装职业学院",
+   "酒店管理与数字化运营",
+   289
+  ]
+ ]
+};
+const MAJOR_NAMES = ["中医养生保健", "中医学", "中药学", "临床医学", "云计算技术应用", "人工智能技术应用", "会展策划与管理", "会计", "会计信息管理", "兽药制药技术", "冶金技术", "冷链物流技术与管理", "分析检验技术", "动漫制作技术", "动物医学", "动物营养与饲料", "助产", "化妆品技术", "化学制药技术", "医学检验技术", "医疗器械维护与管理", "口腔医学技术", "商务英语", "园林工程技术", "园艺技术", "国际经济与贸易", "城市轨道交通工程技术", "城市轨道交通运营管理", "大数据与会计", "大数据与财务管理", "大数据技术", "学前教育", "学前教育(师范类)", "宠物医疗技术", "室内艺术设计", "导游", "小学教育", "工业机器人技术", "工程造价", "市场营销", "市政工程技术", "广告艺术设计", "广播影视节目制作", "应用化工技术", "康复治疗技术", "建筑工程技术", "建筑装饰工程技术", "建筑设计", "影视动画", "戏曲表演", "房地产经营与管理", "护理", "数字化设计与制造技术", "数字媒体技术", "数字媒体艺术设计", "数学教育", "数控技术", "数控技术(现场工程师)", "文化创意与策划", "新能源汽车技术", "新能源汽车技术(现场工程师)", "新闻采编与制作", "旅游管理", "早期教育", "智慧健康养老服务与管理", "智能制造装备技术", "智能医疗装备技术", "智能焊接技术", "智能网联汽车技术", "有色金属智能冶金技术", "服装设计与工艺", "机械制造及自动化", "机械设计与制造", "机电一体化技术", "民政服务与管理", "民航安全技术管理", "民航运输服务", "水产养殖技术", "水利工程", "水利水电建筑工程", "汽车制造与试验技术", "汽车制造与试验技术(现场工程师)", "汽车技术服务与营销", "汽车智能技术", "汽车检测与维修技术", "港口与航运管理", "港口机械与智能控制", "烹饪工艺与营养", "物流管理", "物联网应用技术", "环境工程技术", "环境监测技术", "环境艺术设计", "现代农业技术", "现代殡葬技术与管理", "现代物流管理", "现代纺织技术", "现代通信技术", "生物制药技术", "电力系统自动化技术", "电子信息工程技术", "电子商务", "电气自动化技术", "电气自动化技术(现场工程师)", "畜牧兽医", "石油化工技术", "石油工程技术", "矿产地质勘查", "社会工作", "移动应用开发", "空中乘务", "粮食工程技术与管理", "给排水工程技术", "网络新闻与传播", "美术教育", "舞蹈表演", "航海技术", "航空服务", "船舶工程技术", "艺术设计", "英语教育", "药品生产技术", "药品生物技术", "药品经营与管理", "药品质量与安全", "药学", "虚拟现实技术应用", "西式烹饪工艺", "计算机应用技术", "计算机应用技术(数字媒体)", "计算机网络技术", "语文教育", "跨境电子商务", "轮机工程技术", "软件技术", "通信技术", "道路与桥梁工程技术", "道路工程造价", "酒店管理与数字化运营", "金融服务与管理", "金融科技应用", "钢铁智能冶金技术", "集装箱运输管理", "音乐教育", "音乐表演", "飞机机电设备维修", "食品智能加工技术", "食品检验检测技术", "食品生物技术", "食品质量与安全"];
+const CAT_LIST = ["公共服务", "化工与环境", "医学技术", "国际商务", "学前教育", "市场营销", "建筑", "护理", "数字媒体", "旅游管理", "服装", "机械制造", "机电技术", "烹饪", "物流管理", "现代农艺", "电子商务", "电子技术", "电气技术", "畜牧养殖", "网络技术", "艺术设计", "药学", "设备维修", "财税", "车辆维修", "软件与应用技术", "运输", "酒店管理"];
+
+</script>
+<script>
+// ===== 全局状态 =====
+let mode = 'school';
+let expanded = new Set(); // 展开的卡片
+
+// ===== 工具 =====
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+function fmt(n){return n==null?'—':n;}
+
+// ===== 初始化 =====
+function init(){
+  // 城市下拉
+  const cities = [...new Set(SCHOOLS.map(s=>s.city))].sort();
+  const sel = document.getElementById('cityFilter');
+  cities.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;sel.appendChild(o);});
+  render();
+  // 滚动显示返回顶部
+  window.addEventListener('scroll',()=>{document.getElementById('backTop').style.display=window.scrollY>400?'flex':'none';});
+  // 键盘快捷键
+  document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='INPUT')return;
+    if(e.key==='p'||e.key==='P')toggleProj();
+    if(e.key==='Escape'){if(document.body.classList.contains('proj'))toggleProj();}
+  });
+}
+
+// ===== 模式切换 =====
+function switchMode(m,btn){
+  mode=m; expanded.clear();
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('searchInput').value='';
+  document.getElementById('cityFilter').value='';
+  document.getElementById('alertBar').style.display='none';
+  render();
+}
+
+// ===== 投屏模式 =====
+function toggleProj(){
+  const on=document.body.classList.toggle('proj');
+  document.getElementById('projBtn').textContent=on?'✕ 退出投屏':'📽 投屏';
+  toast(on?'投屏模式已开启（按P切换，Esc退出）':'已退出投屏模式');
+  render();
+}
+
+// ===== 渲染分发 =====
+function render(){
+  const box=document.getElementById('mainContainer');
+  box.innerHTML='';
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  const city=document.getElementById('cityFilter').value;
+  let list=SCHOOLS.slice();
+  if(city) list=list.filter(s=>s.city===city);
+  if(q){
+    list=list.filter(s=>s.name.includes(q)||s.majors.some(m=>m.name.includes(q)||m.cat.includes(q)));
+  }
+  if(mode==='school') renderSchoolMode(box,list,q);
+  else if(mode==='major') renderMajorMode(box,q);
+  else if(mode==='cat') renderCatMode(box,q);
+  else if(mode==='all') renderAllMode(box,list);
+}
+
+// ===== 模式1：按学校查（默认，卡片展开）=====
+function renderSchoolMode(box,list,q){
+  if(!list.length){box.innerHTML='<div class="empty"><div class="icon">🔍</div>未找到匹配的院校</div>';return;}
+  // 统计
+  const totalMajors=list.reduce((a,s)=>a+s.majors.length,0);
+  const bar=document.createElement('div');bar.className='stats';
+  bar.innerHTML=`<div class="item">匹配院校 <span class="num">${list.length}</span></div><div class="item">专业总数 <span class="num">${totalMajors}</span></div><div class="item">点击卡片展开详情</div>`;
+  box.appendChild(bar);
+  list.forEach((s,idx)=>{
+    const card=document.createElement('div');card.className='card'+(expanded.has(s.name)?' open':'');
+    if(s.city==='跨省')card.classList.add('cross-border');
+    const mins=Math.min(...s.majors.map(m=>m.score));
+    const maxs=Math.max(...s.majors.map(m=>m.score));
+    card.innerHTML=`
+      <div class="card-head" onclick="toggleCard('${s.name}')">
+        <h3>${idx+1}. ${s.name}${s.city==='跨省'?' <span style="background:rgba(255,255,255,.25);padding:2px 8px;border-radius:10px;font-size:12px;">跨省单招</span>':''}</h3>
+        <div class="info">${s.city} | ${s.majors.length}个专业 | 最低${mins} / 最高${maxs} | ${s.phone}</div>
+        <div class="toggle">▼</div>
+      </div>
+      <div class="card-body"><div style="padding:0;"><table><thead><tr><th>#</th><th>专业名称</th><th>春考类别</th><th>单招最低分</th><th>操作</th></tr></thead><tbody>
+      ${s.majors.map((m,i)=>`<tr><td>${i+1}</td><td><b>${m.name}</b></td><td><span class="cat-tag">${m.cat}</span></td><td><span class="score ${m.score<300?'low':''}">${m.score}</span></td><td><button onclick="event.stopPropagation();copyScore('${s.name}','${m.name}',${m.score})" style="background:#E3F2FD;color:#1565C0;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:12px;">复制</button></td></tr>`).join('')}
+      </tbody></table>
+      <div style="padding:10px 20px;background:#F9FBFD;font-size:13px;color:#666;">📞 咨询：${s.phone} | 🔗 官网：${s.site?'<a href="'+s.site+'" target="_blank">'+s.site+'</a>':'—'} | ⚠ 数据以院校官方公示为准</div>
+      </div></div>`;
+    box.appendChild(card);
+  });
+}
+
+// ===== 模式2：按专业查 =====
+function renderMajorMode(box,q){
+  box.innerHTML='<div style="padding:0 4px;"><div class="alert">💡 输入专业关键词（如"数字媒体""电子商务""护理"），下方实时列出全省开设该专业的院校及分数线排名</div></div>';
+  const term=q;
+  let results=[];
+  SCHOOLS.forEach(s=>{s.majors.forEach(m=>{if(!term||m.name.includes(term))results.push({school:s.name,city:s.city,major:m.name,cat:m.cat,score:m.score});});});
+  if(!term){box.innerHTML+='<div class="empty"><div class="icon">⌨️</div>请在上方输入专业名称关键词</div>';return;}
+  if(!results.length){box.innerHTML+='<div class="empty"><div class="icon">🔍</div>未找到该专业</div>';return;}
+  results.sort((a,b)=>b.score-a.score);
+  const totalSchools=new Set(results.map(r=>r.school)).size;
+  const bar=document.createElement('div');bar.className='stats';
+  bar.innerHTML=`<div class="item">专业关键词：<b style="color:#C00000">${term}</b></div><div class="item">开设院校 <span class="num">${totalSchools}</span></div><div class="item">记录 <span class="num">${results.length}</span></div><div class="item">按分数从高到低</div>`;
+  box.appendChild(bar);
+  // 分组
+  const groups={};results.forEach(r=>{groups[r.major]=groups[r.major]||[];groups[r.major].push(r);});
+  Object.keys(groups).sort().forEach(mname=>{
+    const arr=groups[mname];
+    const card=document.createElement('div');card.className='card open';
+    card.innerHTML=`<div class="card-head"><h3>📚 ${mname} <span style="background:rgba(255,255,255,.25);padding:2px 8px;border-radius:10px;font-size:12px;">${arr[0].cat}</span></h3><div class="info">${arr.length}所院校开设 | 最高${arr[0].score} / 最低${arr[arr.length-1].score}</div><div class="toggle">▼</div></div>
+    <div class="card-body"><table><thead><tr><th>#</th><th>院校</th><th>城市</th><th>春考类别</th><th>最低分</th></tr></thead><tbody>
+    ${arr.map((r,i)=>`<tr><td>${i+1}</td><td><b>${r.school}</b>${r.city==='跨省'?' <span style="color:#FF9800;font-size:12px;">跨省</span>':''}</td><td>${r.city}</td><td><span class="cat-tag">${r.cat}</span></td><td><span class="score ${r.score<300?'low':''}">${r.score}</span></td></tr>`).join('')}
+    </tbody></table></div>`;
+    box.appendChild(card);
+  });
+}
+
+// ===== 模式3：按春考大类查 =====
+function renderCatMode(box,q){
+  const cats=q?CAT_LIST.filter(c=>c.includes(q)):CAT_LIST;
+  if(!cats.length){box.innerHTML='<div class="empty"><div class="icon">🔍</div>未找到该大类</div>';return;}
+  cats.forEach(cat=>{
+    const arr=CATS[cat]||[];
+    const card=document.createElement('div');card.className='card open';
+    card.innerHTML=`<div class="card-head"><h3>📋 ${cat} <span style="background:rgba(255,255,255,.25);padding:2px 8px;border-radius:10px;font-size:12px;">春考大类</span></h3><div class="info">${arr.length}条专业记录</div><div class="toggle">▼</div></div>
+    <div class="card-body"><table><thead><tr><th>#</th><th>院校</th><th>专业</th><th>最低分</th></tr></thead><tbody>
+    ${arr.map((r,i)=>`<tr><td>${i+1}</td><td><b>${r[0]}</b></td><td>${r[1]}</td><td><span class="score ${r[2]<300?'low':''}">${r[2]}</span></td></tr>`).join('')}
+    </tbody></table></div>`;
+    box.appendChild(card);
+  });
+}
+
+// ===== 模式4：全部院校一览 =====
+function renderAllMode(box,list){
+  const grid=document.createElement('div');grid.className='school-grid';
+  list.forEach((s,idx)=>{
+    const mins=Math.min(...s.majors.map(m=>m.score));
+    const item=document.createElement('div');item.className='school-item'+(s.city==='跨省'?' cross-border':'');
+    item.innerHTML=`<div class="sn">${idx+1}. ${s.name}</div><div class="sc">📍 ${s.city} | 📞 ${s.phone}</div><div class="mc">${s.majors.length}个专业 · 最低分 <b style="color:#C00000">${mins}</b></div>`;
+    item.onclick=()=>{switchMode('school',document.querySelector('[data-mode="school"]'));setTimeout(()=>{document.getElementById('searchInput').value=s.name;doSearch(s.name);const el=document.querySelector('.card');if(el)el.scrollIntoView({behavior:'smooth'});},100);};
+    grid.appendChild(item);
+  });
+  box.appendChild(grid);
+}
+
+// ===== 搜索 =====
+function doSearch(q){render();}
+function clearSearch(){document.getElementById('searchInput').value='';document.getElementById('cityFilter').value='';render();}
+
+// ===== 卡片展开 =====
+function toggleCard(name){
+  const card=event.currentTarget.parentElement;
+  if(expanded.has(name)){expanded.delete(name);card.classList.remove('open');}
+  else{expanded.add(name);card.classList.add('open');window.scrollBy({top:2,behavior:'instant'});}
+}
+
+// ===== 复制分数 =====
+function copyScore(school,major,score){
+  const text=`${school} - ${major}：单招最低分 ${score}分（满分430）`;
+  if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>toast('已复制：'+text));}
+  else{toast(text);}
+}
+
+// 启动
+init();
+</script>
+</body>
+</html>
